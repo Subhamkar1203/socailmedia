@@ -1,96 +1,63 @@
 package com.socialmedia.dto;
 
-import com.socialmedia.entity.LikeType;
-
 /**
- * Carries like toggle input from the web layer into the service layer.
+ * This is what the frontend sends when liking a post.
  */
 public class LikeRequestDTO {
 
-    private Long userId;
-    private Long postId;
-    private Long commentId;
-    private LikeType likeType;
+    private Integer userId;
+    private Integer postId;
 
+    /**
+     * Creates an empty request object.
+     */
     public LikeRequestDTO() {
     }
 
-    public LikeRequestDTO(Long userId, Long postId, Long commentId, LikeType likeType) {
+    /**
+     * Creates a request object with both IDs.
+     *
+     * @param userId user ID
+     * @param postId post ID
+     */
+    public LikeRequestDTO(Integer userId, Integer postId) {
         this.userId = userId;
         this.postId = postId;
-        this.commentId = commentId;
-        this.likeType = likeType;
     }
 
     /**
-     * Returns the acting user ID.
+     * Returns the user ID.
      *
      * @return user ID
      */
-    public Long getUserId() {
+    public Integer getUserId() {
         return userId;
     }
 
     /**
-     * Updates the acting user ID.
+     * Sets the user ID.
      *
      * @param userId user ID
      */
-    public void setUserId(Long userId) {
+    public void setUserId(Integer userId) {
         this.userId = userId;
     }
 
     /**
-     * Returns the target post ID.
+     * Returns the post ID.
      *
-     * @return post ID or null
+     * @return post ID
      */
-    public Long getPostId() {
+    public Integer getPostId() {
         return postId;
     }
 
     /**
-     * Updates the target post ID.
+     * Sets the post ID.
      *
-     * @param postId post ID or null
+     * @param postId post ID
      */
-    public void setPostId(Long postId) {
+    public void setPostId(Integer postId) {
         this.postId = postId;
-    }
-
-    /**
-     * Returns the target comment ID.
-     *
-     * @return comment ID or null
-     */
-    public Long getCommentId() {
-        return commentId;
-    }
-
-    /**
-     * Updates the target comment ID.
-     *
-     * @param commentId comment ID or null
-     */
-    public void setCommentId(Long commentId) {
-        this.commentId = commentId;
-    }
-
-    /**
-     * Returns the like target type.
-     *
-     * @return like type
-     */
-    public LikeType getLikeType() {
-        return likeType;
-    }
-
-    /**
-     * Updates the like target type.
-     *
-     * @param likeType like type
-     */
-    public void setLikeType(LikeType likeType) {
-        this.likeType = likeType;
     }
 }

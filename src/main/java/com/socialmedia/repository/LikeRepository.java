@@ -1,80 +1,77 @@
 package com.socialmedia.repository;
 
 import com.socialmedia.entity.Like;
+import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * Provides persistence access for like records.
+ * Spring Data JPA repository for the Like entity.
  */
-public interface LikeRepository extends JpaRepository<Like, Long> {
+public interface LikeRepository extends JpaRepository<Like, Integer> {
 
     /**
-     * Finds a user's like on a specific post.
+     * Checks if a like already exists for a user and post.
      *
      * @param userId user ID
      * @param postId post ID
-     * @return matching like, if present
+     * @return true if the like exists
      */
-    Optional<Like> findByUserIdAndPostId(Long userId, Long postId);
+    boolean existsByUserIdAndPostId(Integer userId, Integer postId);
 
     /**
-     * Finds a user's like on a specific comment.
-     *
-     * @param userId user ID
-     * @param commentId comment ID
-     * @return matching like, if present
-     */
-    Optional<Like> findByUserIdAndCommentId(Long userId, Long commentId);
-
-    /**
-     * Counts total likes for a post.
-     *
-     * @param postId post ID
-     * @return aggregate like count
-     */
-    long countByPostId(Long postId);
-
-    /**
-     * Counts total likes for a comment.
-     *
-     * @param commentId comment ID
-     * @return aggregate like count
-     */
-    long countByCommentId(Long commentId);
-
-    /**
-     * Returns all likes for a given post.
-     *
-     * @param postId post ID
-     * @return likes for the post
-     */
-    List<Like> findAllByPostId(Long postId);
-
-    /**
-     * Checks whether a user has liked a post.
+     * Finds one like by user and post.
      *
      * @param userId user ID
      * @param postId post ID
-     * @return true when a matching like exists
+     * @return matching like if found
      */
-    boolean existsByUserIdAndPostId(Long userId, Long postId);
+    Optional<Like> findByUserIdAndPostId(Integer userId, Integer postId);
 
     /**
-     * Deletes a user's like on a post.
+     * Counts how many likes a post has.
+     *
+     * @param postId post ID
+     * @return total like count
+     */
+    long countByPostId(Integer postId);
+
+    /**
+     * Gets all likes for one post.
+     *
+     * @param postId post ID
+     * @return likes for that post
+     */
+    List<Like> findByPostId(Integer postId);
+
+    /**
+     * Gets all likes made by one user.
+     *
+     * @param userId user ID
+     * @return likes by that user
+     */
+    List<Like> findByUserId(Integer userId);
+
+    /**
+     * Finds likes created between two timestamps.
+     *
+     * @param from start timestamp
+     * @param to end timestamp
+     * @return likes in range
+     */
+    List<Like> findByCreatedAtBetween(LocalDateTime from, LocalDateTime to);
+
+    /**
+     * Deletes a like by user and post.
      *
      * @param userId user ID
      * @param postId post ID
      */
-    void deleteByUserIdAndPostId(Long userId, Long postId);
-
-    /**
-     * Deletes a user's like on a comment.
-     *
-     * @param userId user ID
-     * @param commentId comment ID
-     */
-    void deleteByUserIdAndCommentId(Long userId, Long commentId);
+    @Modifying
+    @Transactional
+    void deleteByUserIdAndPostId(Integer userId, Integer postId);
 }

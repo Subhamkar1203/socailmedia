@@ -1,166 +1,141 @@
 package com.socialmedia.dto;
 
-import com.socialmedia.entity.LikeType;
-
 import java.time.LocalDateTime;
 
 /**
- * Returns like state and summary data back to the web layer.
+ * This is what we send back to the frontend.
  */
 public class LikeResponseDTO {
 
-    private Long id;
-    private Long userId;
-    private Long postId;
-    private Long commentId;
-    private LikeType likeType;
+    private Integer likeId;
+    private Integer userId;
+    private Integer postId;
     private LocalDateTime createdAt;
     private boolean liked;
     private long likeCount;
+    private String message;
 
+    /**
+     * Creates an empty response object.
+     */
     public LikeResponseDTO() {
     }
 
-    public LikeResponseDTO(Long id, Long userId, Long postId, Long commentId, LikeType likeType,
-                           LocalDateTime createdAt, boolean liked, long likeCount) {
-        this.id = id;
+    /**
+     * Creates a response object with all fields.
+     *
+     * @param likeId like ID
+     * @param userId user ID
+     * @param postId post ID
+     * @param createdAt creation time
+     * @param liked current like state
+     * @param likeCount total likes on the post
+     * @param message response message
+     */
+    public LikeResponseDTO(Integer likeId, Integer userId, Integer postId,
+                           LocalDateTime createdAt, boolean liked,
+                           long likeCount, String message) {
+        this.likeId = likeId;
         this.userId = userId;
         this.postId = postId;
-        this.commentId = commentId;
-        this.likeType = likeType;
         this.createdAt = createdAt;
         this.liked = liked;
         this.likeCount = likeCount;
+        this.message = message;
     }
 
     /**
-     * Returns the like identifier.
+     * Returns the like ID.
      *
      * @return like ID
      */
-    public Long getId() {
-        return id;
+    public Integer getLikeId() {
+        return likeId;
     }
 
     /**
-     * Updates the like identifier.
+     * Sets the like ID.
      *
-     * @param id like ID
+     * @param likeId like ID
      */
-    public void setId(Long id) {
-        this.id = id;
+    public void setLikeId(Integer likeId) {
+        this.likeId = likeId;
     }
 
     /**
-     * Returns the acting user ID.
+     * Returns the user ID.
      *
      * @return user ID
      */
-    public Long getUserId() {
+    public Integer getUserId() {
         return userId;
     }
 
     /**
-     * Updates the acting user ID.
+     * Sets the user ID.
      *
      * @param userId user ID
      */
-    public void setUserId(Long userId) {
+    public void setUserId(Integer userId) {
         this.userId = userId;
     }
 
     /**
-     * Returns the post ID when the target is a post.
+     * Returns the post ID.
      *
-     * @return post ID or null
+     * @return post ID
      */
-    public Long getPostId() {
+    public Integer getPostId() {
         return postId;
     }
 
     /**
-     * Updates the target post ID.
+     * Sets the post ID.
      *
-     * @param postId post ID or null
+     * @param postId post ID
      */
-    public void setPostId(Long postId) {
+    public void setPostId(Integer postId) {
         this.postId = postId;
     }
 
     /**
-     * Returns the comment ID when the target is a comment.
+     * Returns when the like was created.
      *
-     * @return comment ID or null
-     */
-    public Long getCommentId() {
-        return commentId;
-    }
-
-    /**
-     * Updates the target comment ID.
-     *
-     * @param commentId comment ID or null
-     */
-    public void setCommentId(Long commentId) {
-        this.commentId = commentId;
-    }
-
-    /**
-     * Returns the like target type.
-     *
-     * @return like type
-     */
-    public LikeType getLikeType() {
-        return likeType;
-    }
-
-    /**
-     * Updates the like target type.
-     *
-     * @param likeType like type
-     */
-    public void setLikeType(LikeType likeType) {
-        this.likeType = likeType;
-    }
-
-    /**
-     * Returns the creation timestamp for persisted likes.
-     *
-     * @return creation time or null
+     * @return created time
      */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
     /**
-     * Updates the creation timestamp.
+     * Sets when the like was created.
      *
-     * @param createdAt creation time or null
+     * @param createdAt created time
      */
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
 
     /**
-     * Returns whether the toggle result is currently liked.
+     * Returns whether the post is liked.
      *
-     * @return true when liked, false when unliked
+     * @return true if liked
      */
     public boolean isLiked() {
         return liked;
     }
 
     /**
-     * Updates the current like state after toggle.
+     * Sets whether the post is liked.
      *
-     * @param liked current like state
+     * @param liked true if liked
      */
     public void setLiked(boolean liked) {
         this.liked = liked;
     }
 
     /**
-     * Returns the current aggregate like count.
+     * Returns the total number of likes on a post.
      *
      * @return like count
      */
@@ -169,11 +144,29 @@ public class LikeResponseDTO {
     }
 
     /**
-     * Updates the current aggregate like count.
+     * Sets the total number of likes on a post.
      *
      * @param likeCount like count
      */
     public void setLikeCount(long likeCount) {
         this.likeCount = likeCount;
+    }
+
+    /**
+     * Returns the response message.
+     *
+     * @return message text
+     */
+    public String getMessage() {
+        return message;
+    }
+
+    /**
+     * Sets the response message.
+     *
+     * @param message message text
+     */
+    public void setMessage(String message) {
+        this.message = message;
     }
 }

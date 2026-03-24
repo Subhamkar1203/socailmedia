@@ -1,19 +1,25 @@
 package com.socialmedia.entity;
 
+/*
+  CREATE TABLE likes (
+      likeID    INT AUTO_INCREMENT PRIMARY KEY,
+      userID    INT NOT NULL,
+      postID    INT NOT NULL,
+      timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  );
+*/
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 
 /**
- * Persists a like action against either a post or a comment.
+ * Simple JPA entity mapping to the likes table.
  */
 @Entity
 @Table(name = "likes")
@@ -21,154 +27,107 @@ public class Like {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(name = "likeID")
+    private Integer likeId;
 
-    @Column(name = "user_id", nullable = false)
-    private Long userId;
+    @Column(name = "userID", nullable = false)
+    private Integer userId;
 
-    @Column(name = "post_id")
-    private Long postId;
+    @Column(name = "postID", nullable = false)
+    private Integer postId;
 
-    @Column(name = "comment_id")
-    private Long commentId;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "like_type", nullable = false)
-    private LikeType likeType;
-
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(name = "timestamp", updatable = false, insertable = false,
+            columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
     private LocalDateTime createdAt;
 
+    /**
+     * Creates an empty Like object.
+     */
     public Like() {
     }
 
-    public Like(Long id, Long userId, Long postId, Long commentId, LikeType likeType, LocalDateTime createdAt) {
-        this.id = id;
+    /**
+     * Creates a Like object with all fields.
+     *
+     * @param likeId like ID
+     * @param userId user ID
+     * @param postId post ID
+     * @param createdAt creation time
+     */
+    public Like(Integer likeId, Integer userId, Integer postId, LocalDateTime createdAt) {
+        this.likeId = likeId;
         this.userId = userId;
         this.postId = postId;
-        this.commentId = commentId;
-        this.likeType = likeType;
         this.createdAt = createdAt;
     }
 
-    public Like(Long userId, Long postId, Long commentId, LikeType likeType) {
-        this.userId = userId;
-        this.postId = postId;
-        this.commentId = commentId;
-        this.likeType = likeType;
-    }
-
     /**
-     * Sets the creation timestamp when the entity is first persisted.
-     */
-    @PrePersist
-    protected void onCreate() {
-        this.createdAt = LocalDateTime.now();
-    }
-
-    /**
-     * Returns the like identifier.
+     * Returns the like ID.
      *
-     * @return persisted ID
+     * @return like ID
      */
-    public Long getId() {
-        return id;
+    public Integer getLikeId() {
+        return likeId;
     }
 
     /**
-     * Updates the like identifier.
+     * Sets the like ID.
      *
-     * @param id persisted ID
+     * @param likeId like ID
      */
-    public void setId(Long id) {
-        this.id = id;
+    public void setLikeId(Integer likeId) {
+        this.likeId = likeId;
     }
 
     /**
-     * Returns the user who performed the like action.
+     * Returns the user ID.
      *
      * @return user ID
      */
-    public Long getUserId() {
+    public Integer getUserId() {
         return userId;
     }
 
     /**
-     * Updates the user who performed the like action.
+     * Sets the user ID.
      *
      * @param userId user ID
      */
-    public void setUserId(Long userId) {
+    public void setUserId(Integer userId) {
         this.userId = userId;
     }
 
     /**
-     * Returns the liked post ID when the target is a post.
+     * Returns the post ID.
      *
-     * @return post ID or null
+     * @return post ID
      */
-    public Long getPostId() {
+    public Integer getPostId() {
         return postId;
     }
 
     /**
-     * Updates the liked post ID.
+     * Sets the post ID.
      *
-     * @param postId post ID or null
+     * @param postId post ID
      */
-    public void setPostId(Long postId) {
+    public void setPostId(Integer postId) {
         this.postId = postId;
     }
 
     /**
-     * Returns the liked comment ID when the target is a comment.
+     * Returns when the like was created.
      *
-     * @return comment ID or null
-     */
-    public Long getCommentId() {
-        return commentId;
-    }
-
-    /**
-     * Updates the liked comment ID.
-     *
-     * @param commentId comment ID or null
-     */
-    public void setCommentId(Long commentId) {
-        this.commentId = commentId;
-    }
-
-    /**
-     * Returns the target type of the like.
-     *
-     * @return like target type
-     */
-    public LikeType getLikeType() {
-        return likeType;
-    }
-
-    /**
-     * Updates the target type of the like.
-     *
-     * @param likeType like target type
-     */
-    public void setLikeType(LikeType likeType) {
-        this.likeType = likeType;
-    }
-
-    /**
-     * Returns the timestamp when the like was created.
-     *
-     * @return creation time
+     * @return created time
      */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
     /**
-     * Updates the creation timestamp.
+     * Sets when the like was created.
      *
-     * @param createdAt creation time
+     * @param createdAt created time
      */
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
