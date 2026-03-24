@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
 public class Like {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "likeID")
     private Long id;
 
     @Column(name = "user_id", nullable = false)
