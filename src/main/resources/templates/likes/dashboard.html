@@ -1,155 +1,121 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Likes Dashboard</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}"/>
-    <style>
-        body { font-family: 'Poppins', sans-serif;
-               background: #f4f6f9; padding: 20px; }
-        h1 { color: #333; margin-bottom: 30px; }
-        h2 { color: #555; margin: 30px 0 15px; }
-        .error-banner { background: #fff4f4; color: #b42318; border: 1px solid #f5c2c7;
-                        border-radius: 12px; padding: 14px 18px; margin-bottom: 24px; }
-
-        .cards { display: flex; gap: 20px; flex-wrap: wrap;
-                 margin-bottom: 30px; }
-        .card { background: white; border-radius: 12px; padding: 20px 30px;
-                box-shadow: 0 2px 10px rgba(0,0,0,0.08); flex: 1;
-                min-width: 180px; text-align: center; }
-        .card h3 { font-size: 2rem; color: #e74c3c; margin: 0; }
-        .card p  { color: #888; margin: 5px 0 0; font-size: 0.9rem; }
-
-        .table-wrap { background: white; border-radius: 12px;
-                      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-                      overflow: hidden; margin-bottom: 30px; }
-        table { width: 100%; border-collapse: collapse; }
-        thead { background: #e74c3c; color: white; }
-        thead th { padding: 14px 18px; text-align: left;
-                   font-weight: 600; }
-        tbody tr:nth-child(even) { background: #fafafa; }
-        tbody tr:hover { background: #fff0f0; }
-        tbody td { padding: 12px 18px; color: #444;
-                   border-bottom: 1px solid #f0f0f0; }
-        .empty { text-align: center; color: #aaa;
-                 padding: 30px; font-size: 1rem; }
-        .badge { background: #e74c3c; color: white;
-                 border-radius: 20px; padding: 3px 10px;
-                 font-size: 0.8rem; }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/likes.css}">
 </head>
 <body>
-
-<div style="text-align:right; margin-bottom: 15px;">
-    <a th:href="@{/likes}"
-       style="background:#e74c3c; color:white; padding:10px 20px;
-              border-radius:8px; text-decoration:none; font-size:0.9rem;">
-        ? Filter Likes
-    </a>
-</div>
-
-<h1>Likes Dashboard</h1>
-<div class="error-banner" th:if="${dashboardError != null}">
-    Unable to load live like data. Check database connectivity or query mapping.
-    <span th:text="${dashboardError}"></span>
-</div>
-
-<div class="cards">
-    <div class="card">
-        <h3 th:text="${dashboard.totalLikes}">0</h3>
-        <p>Total Likes</p>
+<div class="likes-page">
+    <div class="top-bar">
+        <h1>Likes Dashboard</h1>
+        <a class="simple-button" th:href="@{/likes}">Open Filter</a>
     </div>
-    <div class="card">
-        <h3 th:text="${dashboard.totalPostsLiked}">0</h3>
-        <p>Posts Liked</p>
+
+    <div class="error-box" th:if="${dashboardError != null}">
+        <span th:text="${dashboardError}">Error</span>
     </div>
-    <div class="card">
-        <h3 th:text="${dashboard.totalUsersWhoLiked}">0</h3>
-        <p>Users Who Liked</p>
+
+    <div class="summary-grid">
+        <div class="summary-card">
+            <div class="summary-number" th:text="${dashboard.totalLikes}">0</div>
+            <div class="summary-label">Total Likes</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-number" th:text="${dashboard.totalPostsLiked}">0</div>
+            <div class="summary-label">Posts Liked</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-number" th:text="${dashboard.totalUsersWhoLiked}">0</div>
+            <div class="summary-label">Users Who Liked</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-number" th:text="${dashboard.mostLikedPostId != null ? dashboard.mostLikedPostId : 'N/A'}">N/A</div>
+            <div class="summary-label">Most Liked Post</div>
+        </div>
     </div>
-    <div class="card">
-        <h3 th:text="${dashboard.mostLikedPostId != null ? dashboard.mostLikedPostId : 'N/A'}">0</h3>
-        <p>Most Liked Post ID
-           <span class="badge"
-                 th:text="${dashboard.mostLikedPostCount} + ' likes'">
-           </span>
-        </p>
+
+    <div class="panel">
+        <h2>User Wise Likes</h2>
+        <div class="table-box">
+            <table>
+                <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Total Posts Liked</th>
+                    <th>Post IDs</th>
+                    <th>Last Liked At</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${dashboard.userLikeSummaries == null or #lists.isEmpty(dashboard.userLikeSummaries)}">
+                    <td colspan="4">No likes found.</td>
+                </tr>
+                <tr th:each="user : ${dashboard.userLikeSummaries}">
+                    <td th:text="${user.userId}">0</td>
+                    <td th:text="${user.totalPostsLiked}">0</td>
+                    <td th:text="${user.postIdsLiked}">0</td>
+                    <td th:text="${user.lastLikedAt}">time</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Post Wise Likes</h2>
+        <div class="table-box">
+            <table>
+                <thead>
+                <tr>
+                    <th>Post ID</th>
+                    <th>Total Likes</th>
+                    <th>User IDs</th>
+                    <th>First Liked At</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${dashboard.postLikeSummaries == null or #lists.isEmpty(dashboard.postLikeSummaries)}">
+                    <td colspan="4">No likes found.</td>
+                </tr>
+                <tr th:each="post : ${dashboard.postLikeSummaries}">
+                    <td th:text="${post.postId}">0</td>
+                    <td th:text="${post.totalLikes}">0</td>
+                    <td th:text="${post.likedByUserIds}">0</td>
+                    <td th:text="${post.firstLikedAt}">time</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>All Likes</h2>
+        <div class="table-box">
+            <table>
+                <thead>
+                <tr>
+                    <th>Like ID</th>
+                    <th>User ID</th>
+                    <th>Post ID</th>
+                    <th>Created At</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${dashboard.allLikes == null or #lists.isEmpty(dashboard.allLikes)}">
+                    <td colspan="4">No likes found.</td>
+                </tr>
+                <tr th:each="like : ${dashboard.allLikes}">
+                    <td th:text="${like.likeId}">0</td>
+                    <td th:text="${like.userId}">0</td>
+                    <td th:text="${like.postId}">0</td>
+                    <td th:text="${like.createdAt}">time</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
-
-<h2>User-wise Likes</h2>
-<div class="table-wrap">
-    <table>
-        <thead>
-            <tr>
-                <th>User ID</th>
-                <th>Total Posts Liked</th>
-                <th>Post IDs Liked</th>
-                <th>Last Liked At</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr th:if="${dashboard.userLikeSummaries == null or #lists.isEmpty(dashboard.userLikeSummaries)}">
-                <td colspan="4" class="empty">No likes yet</td>
-            </tr>
-            <tr th:each="user : ${dashboard.userLikeSummaries}">
-                <td th:text="${user.userId}"></td>
-                <td th:text="${user.totalPostsLiked}"></td>
-                <td th:text="${user.postIdsLiked}"></td>
-                <td th:text="${user.lastLikedAt}"></td>
-            </tr>
-        </tbody>
-    </table>
-</div>
-
-<h2>Post-wise Likes</h2>
-<div class="table-wrap">
-    <table>
-        <thead>
-            <tr>
-                <th>Post ID</th>
-                <th>Total Likes</th>
-                <th>Liked By User IDs</th>
-                <th>First Liked At</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr th:if="${dashboard.postLikeSummaries == null or #lists.isEmpty(dashboard.postLikeSummaries)}">
-                <td colspan="4" class="empty">No likes yet</td>
-            </tr>
-            <tr th:each="post : ${dashboard.postLikeSummaries}">
-                <td th:text="${post.postId}"></td>
-                <td th:text="${post.totalLikes}"></td>
-                <td th:text="${post.likedByUserIds}"></td>
-                <td th:text="${post.firstLikedAt}"></td>
-            </tr>
-        </tbody>
-    </table>
-</div>
-
-<h2>All Likes</h2>
-<div class="table-wrap">
-    <table>
-        <thead>
-            <tr>
-                <th>Like ID</th>
-                <th>User ID</th>
-                <th>Post ID</th>
-                <th>Timestamp</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr th:if="${dashboard.allLikes == null or #lists.isEmpty(dashboard.allLikes)}">
-                <td colspan="4" class="empty">No likes yet</td>
-            </tr>
-            <tr th:each="like : ${dashboard.allLikes}">
-                <td th:text="${like.likeId}"></td>
-                <td th:text="${like.userId}"></td>
-                <td th:text="${like.postId}"></td>
-                <td th:text="${like.createdAt}"></td>
-            </tr>
-        </tbody>
-    </table>
-</div>
-
 </body>
 </html>
