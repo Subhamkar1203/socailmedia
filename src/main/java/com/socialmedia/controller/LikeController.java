@@ -20,9 +20,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * REST controller for the Like module.
- */
 @RestController
 @CrossOrigin(origins = "*")
 @RequestMapping("/api/likes")
@@ -30,79 +27,40 @@ public class LikeController {
 
     private final LikeService likeService;
 
-    /**
-     * Creates the controller with constructor injection.
-     *
-     * @param likeService Like service
-     */
     public LikeController(LikeService likeService) {
         this.likeService = likeService;
     }
 
-    /**
-     * Likes a post and returns the saved like response.
-     *
-     * @param request like request body
-     * @return created like response
-     */
     @PostMapping
     public ResponseEntity<LikeResponseDTO> likePost(@RequestBody LikeRequestDTO request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(likeService.likePost(request));
+        LikeResponseDTO response = likeService.likePost(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    /**
-     * Unlikes a post for a user.
-     *
-     * @param userId user ID
-     * @param postId post ID
-     * @return unlike response
-     */
     @DeleteMapping
     public ResponseEntity<LikeResponseDTO> unlikePost(@RequestParam Integer userId, @RequestParam Integer postId) {
-        return ResponseEntity.ok(likeService.unlikePost(userId, postId));
+        LikeResponseDTO response = likeService.unlikePost(userId, postId);
+        return ResponseEntity.ok(response);
     }
 
-    /**
-     * Toggles a like for a post.
-     *
-     * @param userId user ID
-     * @param postId post ID
-     * @return toggle response
-     */
     @PostMapping("/toggle")
     public ResponseEntity<LikeResponseDTO> toggleLike(@RequestParam Integer userId, @RequestParam Integer postId) {
-        return ResponseEntity.ok(likeService.toggleLike(userId, postId));
+        LikeResponseDTO response = likeService.toggleLike(userId, postId);
+        return ResponseEntity.ok(response);
     }
 
-    /**
-     * Returns the like count for a post.
-     *
-     * @param postId post ID
-     * @return count response
-     */
     @GetMapping("/count")
     public ResponseEntity<LikeResponseDTO> getLikeCount(@RequestParam Integer postId) {
-        return ResponseEntity.ok(likeService.getLikeCount(postId));
+        LikeResponseDTO response = likeService.getLikeCount(postId);
+        return ResponseEntity.ok(response);
     }
 
-    /**
-     * Checks if a user has liked a post.
-     *
-     * @param userId user ID
-     * @param postId post ID
-     * @return check response
-     */
     @GetMapping("/check")
     public ResponseEntity<LikeResponseDTO> checkLike(@RequestParam Integer userId, @RequestParam Integer postId) {
-        return ResponseEntity.ok(likeService.checkLike(userId, postId));
+        LikeResponseDTO response = likeService.checkLike(userId, postId);
+        return ResponseEntity.ok(response);
     }
 
-    /**
-     * Returns all user IDs who liked a post.
-     *
-     * @param postId post ID
-     * @return map containing user IDs
-     */
     @GetMapping("/users")
     public ResponseEntity<Map<String, Object>> getUsersWhoLiked(@RequestParam Integer postId) {
         Map<String, Object> response = new HashMap<>();
@@ -111,12 +69,6 @@ public class LikeController {
         return ResponseEntity.ok(response);
     }
 
-    /**
-     * Returns all post IDs liked by a user.
-     *
-     * @param userId user ID
-     * @return map containing post IDs
-     */
     @GetMapping("/user")
     public ResponseEntity<Map<String, Object>> getPostsLikedByUser(@RequestParam Integer userId) {
         Map<String, Object> response = new HashMap<>();
@@ -125,33 +77,18 @@ public class LikeController {
         return ResponseEntity.ok(response);
     }
 
-    /**
-     * Returns all like records.
-     *
-     * @return all likes
-     */
     @GetMapping("/all")
     public ResponseEntity<List<Like>> getAllLikes() {
-        return ResponseEntity.ok(likeService.getAllLikes());
+        List<Like> likes = likeService.getAllLikes();
+        return ResponseEntity.ok(likes);
     }
 
-    /**
-     * Returns one like by its ID.
-     *
-     * @param likeId like ID
-     * @return like record
-     */
     @GetMapping("/{likeId}")
     public ResponseEntity<Like> getLikeById(@PathVariable Integer likeId) {
-        return ResponseEntity.ok(likeService.getLikeById(likeId));
+        Like like = likeService.getLikeById(likeId);
+        return ResponseEntity.ok(like);
     }
 
-    /**
-     * Deletes one like by its ID.
-     *
-     * @param likeId like ID
-     * @return success message
-     */
     @DeleteMapping("/{likeId}")
     public ResponseEntity<Map<String, String>> deleteLikeById(@PathVariable Integer likeId) {
         likeService.deleteLikeById(likeId);

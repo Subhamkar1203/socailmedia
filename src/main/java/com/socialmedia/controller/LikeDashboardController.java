@@ -11,9 +11,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.LocalDate;
 
-/**
- * Renders the likes dashboard pages.
- */
 @Controller
 public class LikeDashboardController {
 
@@ -23,16 +20,6 @@ public class LikeDashboardController {
         this.likeService = likeService;
     }
 
-    /**
-     * Shows the likes filter page with optional search filters.
-     *
-     * @param userId optional user ID
-     * @param postId optional post ID
-     * @param dateFrom optional start date
-     * @param dateTo optional end date
-     * @param model MVC model
-     * @return filter page view
-     */
     @GetMapping("/likes")
     public String likesDashboard(
             @RequestParam(required = false) Integer userId,
@@ -41,26 +28,26 @@ public class LikeDashboardController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo,
             Model model) {
 
+        model.addAttribute("filterUserId", userId);
+        model.addAttribute("filterPostId", postId);
+        model.addAttribute("filterDateFrom", dateFrom);
+        model.addAttribute("filterDateTo", dateTo);
+
         try {
             model.addAttribute("totalLikes", likeService.getTotalLikes());
             model.addAttribute("totalPostsLiked", likeService.getTotalPostsLiked());
             model.addAttribute("totalUsersWhoLiked", likeService.getTotalUsersWhoLiked());
             model.addAttribute("mostLikedPostId", likeService.getMostLikedPostId());
 
-            model.addAttribute("filterUserId", userId);
-            model.addAttribute("filterPostId", postId);
-            model.addAttribute("filterDateFrom", dateFrom);
-            model.addAttribute("filterDateTo", dateTo);
+            boolean hasFilter = userId != null || postId != null || dateFrom != null || dateTo != null;
+            model.addAttribute("hasFilter", hasFilter);
 
-            if (userId != null || postId != null || dateFrom != null || dateTo != null) {
+            if (hasFilter) {
                 LikeFilterResultDTO result = likeService.filterLikes(userId, postId, dateFrom, dateTo);
                 model.addAttribute("filterResult", result);
-                model.addAttribute("hasFilter", true);
-            } else {
-                model.addAttribute("hasFilter", false);
             }
-        } catch (Exception exception) {
-            model.addAttribute("dashboardError", exception.getMessage());
+        } catch (Exception e) {
+            model.addAttribute("dashboardError", e.getMessage());
             model.addAttribute("totalLikes", 0L);
             model.addAttribute("totalPostsLiked", 0L);
             model.addAttribute("totalUsersWhoLiked", 0L);
@@ -71,21 +58,16 @@ public class LikeDashboardController {
         return "likes/filter";
     }
 
-    /**
-     * Shows the full likes dashboard page.
-     *
-     * @param model MVC model
-     * @return full dashboard view
-     */
     @GetMapping("/all-likes")
     public String allLikes(Model model) {
         try {
             LikeDashboardDTO dashboard = likeService.getDashboardData();
             model.addAttribute("dashboard", dashboard);
-        } catch (Exception exception) {
+        } catch (Exception e) {
             model.addAttribute("dashboard", new LikeDashboardDTO());
-            model.addAttribute("dashboardError", exception.getMessage());
+            model.addAttribute("dashboardError", e.getMessage());
         }
+
         return "likes/dashboard";
     }
 }

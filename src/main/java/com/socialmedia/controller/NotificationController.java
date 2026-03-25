@@ -1,10 +1,41 @@
 package com.socialmedia.controller;
 
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.RequestMapping;
+import com.socialmedia.dto.NotificationResponseDTO;
+import com.socialmedia.service.NotificationService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
-@Controller
-@RequestMapping("/api/notifications")
+import java.util.List;
+
+@RestController
+@RequestMapping("/notifications")
 public class NotificationController {
-    // TODO: to be implemented
+
+    @Autowired
+    private NotificationService notificationService;
+
+    // ── GET /notifications?userID=1 ───────────────────────────────────────────
+    @GetMapping
+    public ResponseEntity<?> getNotifications(@RequestParam Integer userID) {
+        try {
+            List<NotificationResponseDTO> notifications = notificationService.getNotifications(userID);
+            return ResponseEntity.ok(notifications);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    // ── POST /notifications/{id}/delete?userID=1 ─────────────────────────────
+    @PostMapping("/{id}/delete")
+    public ResponseEntity<?> deleteNotification(
+            @PathVariable Integer id,
+            @RequestParam Integer userID) {
+        try {
+            String message = notificationService.deleteNotification(id, userID);
+            return ResponseEntity.ok(message);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
 }

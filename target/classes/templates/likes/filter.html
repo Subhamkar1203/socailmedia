@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Likes Filter</title>
+    <link rel="stylesheet" th:href="@{/css/likes.css}">
+</head>
+<body>
+<div class="likes-page">
+    <div class="top-bar">
+        <h1>Likes Filter</h1>
+        <a class="simple-button" th:href="@{/all-likes}">View All Likes</a>
+    </div>
+
+    <div class="error-box" th:if="${dashboardError != null}">
+        <span th:text="${dashboardError}">Error</span>
+    </div>
+
+    <div class="summary-grid">
+        <div class="summary-card">
+            <div class="summary-number" th:text="${totalLikes}">0</div>
+            <div class="summary-label">Total Likes</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-number" th:text="${totalPostsLiked}">0</div>
+            <div class="summary-label">Posts Liked</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-number" th:text="${totalUsersWhoLiked}">0</div>
+            <div class="summary-label">Users Who Liked</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-number" th:text="${mostLikedPostId != null ? mostLikedPostId : 'N/A'}">N/A</div>
+            <div class="summary-label">Most Liked Post</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Filter Form</h2>
+        <form method="get" th:action="@{/likes}">
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="userId">User ID</label>
+                    <input id="userId" type="number" name="userId" th:value="${filterUserId}">
+                </div>
+                <div class="form-field">
+                    <label for="postId">Post ID</label>
+                    <input id="postId" type="number" name="postId" th:value="${filterPostId}">
+                </div>
+                <div class="form-field">
+                    <label for="dateFrom">Date From</label>
+                    <input id="dateFrom" type="date" name="dateFrom" th:value="${filterDateFrom}">
+                </div>
+                <div class="form-field">
+                    <label for="dateTo">Date To</label>
+                    <input id="dateTo" type="date" name="dateTo" th:value="${filterDateTo}">
+                </div>
+            </div>
+            <div class="button-row">
+                <button class="simple-button" type="submit">Search</button>
+                <a class="simple-button secondary" th:href="@{/likes}">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    <div th:if="${!hasFilter}" class="panel empty-box">
+        Search by user, post, or date.
+    </div>
+
+    <div th:if="${hasFilter}">
+        <div class="panel" th:if="${filterResult.filteredUserId != null and filterResult.filteredPostId != null}">
+            <h2>Single Like Check</h2>
+            <p th:if="${filterResult.userHasLikedPost}">
+                User <span th:text="${filterResult.filteredUserId}">1</span>
+                liked post <span th:text="${filterResult.filteredPostId}">1</span>.
+            </p>
+            <p th:if="${!filterResult.userHasLikedPost}">
+                User <span th:text="${filterResult.filteredUserId}">1</span>
+                did not like post <span th:text="${filterResult.filteredPostId}">1</span>.
+            </p>
+            <p th:if="${filterResult.specificLike != null}">
+                Like ID: <span th:text="${filterResult.specificLike.likeId}">0</span>
+                | Time: <span th:text="${filterResult.specificLike.createdAt}">time</span>
+            </p>
+        </div>
+
+        <div class="panel" th:if="${filterResult.filteredUserId != null and filterResult.filteredPostId == null}">
+            <h2>User Likes</h2>
+            <p>Total results: <span th:text="${filterResult.filteredCount}">0</span></p>
+            <div class="table-box">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Like ID</th>
+                        <th>Post ID</th>
+                        <th>Created At</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(filterResult.filteredLikes)}">
+                        <td colspan="3">No likes found.</td>
+                    </tr>
+                    <tr th:each="like : ${filterResult.filteredLikes}">
+                        <td th:text="${like.likeId}">0</td>
+                        <td th:text="${like.postId}">0</td>
+                        <td th:text="${like.createdAt}">time</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel" th:if="${filterResult.filteredPostId != null and filterResult.filteredUserId == null}">
+            <h2>Post Likes</h2>
+            <p>Total results: <span th:text="${filterResult.filteredCount}">0</span></p>
+            <div class="table-box">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Like ID</th>
+                        <th>User ID</th>
+                        <th>Created At</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(filterResult.filteredLikes)}">
+                        <td colspan="3">No likes found.</td>
+                    </tr>
+                    <tr th:each="like : ${filterResult.filteredLikes}">
+                        <td th:text="${like.likeId}">0</td>
+                        <td th:text="${like.userId}">0</td>
+                        <td th:text="${like.createdAt}">time</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel" th:if="${filterResult.filteredUserId == null and filterResult.filteredPostId == null}">
+            <h2>Date Filter Result</h2>
+            <p>Total results: <span th:text="${filterResult.filteredCount}">0</span></p>
+            <div class="table-box">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Like ID</th>
+                        <th>User ID</th>
+                        <th>Post ID</th>
+                        <th>Created At</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(filterResult.filteredLikes)}">
+                        <td colspan="4">No likes found.</td>
+                    </tr>
+                    <tr th:each="like : ${filterResult.filteredLikes}">
+                        <td th:text="${like.likeId}">0</td>
+                        <td th:text="${like.userId}">0</td>
+                        <td th:text="${like.postId}">0</td>
+                        <td th:text="${like.createdAt}">time</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
