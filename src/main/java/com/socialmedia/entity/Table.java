@@ -1,5 +1,7 @@
 package com.socialmedia.entity;
 
-public @interface Table {
-
+@Deprecated
+final class TablePlaceholder {
+    private TablePlaceholder() {
+    }
 }

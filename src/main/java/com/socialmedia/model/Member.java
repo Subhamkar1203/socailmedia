@@ -6,13 +6,15 @@ public class Member {
 
     private int id;
     private String name;
+    private String email;
     private String role;
     private String imagePath;
     private List<ApiEndpoint> endpoints;
 
-    public Member(int id, String name, String role, String imagePath, List<ApiEndpoint> endpoints) {
+    public Member(int id, String name, String email, String role, String imagePath, List<ApiEndpoint> endpoints) {
         this.id = id;
         this.name = name;
+        this.email = email;
         this.role = role;
         this.imagePath = imagePath;
         this.endpoints = endpoints;
@@ -32,6 +34,14 @@ public class Member {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public String getRole() {

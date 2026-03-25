@@ -19,7 +19,8 @@ public class MemberService {
 
         members.add(new Member(
                 1,
-                "Subham",
+                "Subham Kar",
+                "subhamkar1203@gmail.com",
                 "Auth & User Management",
                 "/images/subham.jpg",
                 List.of(
@@ -65,7 +66,8 @@ public class MemberService {
 
         members.add(new Member(
                 2,
-                "Ribhu",
+                "Ribhu Mukherjee",
+                "reebhu26@gmail.com",
                 "Posts & Feed",
                 "/images/ribhu.jpg",
                 List.of(
@@ -121,7 +123,8 @@ public class MemberService {
 
         members.add(new Member(
                 3,
-                "Faizal",
+                "Md Faishal Anis",
+                "mdfaishalanis@gmail.com",
                 "Comments & Reactions",
                 "/images/faizal.jpg",
                 List.of(
@@ -173,7 +176,8 @@ public class MemberService {
 
         members.add(new Member(
                 4,
-                "Suborna",
+                "Subarna Basak",
+                "subarnabasak3@gmail.com",
                 "Followers & Connections",
                 "/images/suborna.jpg",
                 List.of(
@@ -230,7 +234,8 @@ public class MemberService {
 
         members.add(new Member(
                 5,
-                "Dibodarshi",
+                "Dibyadarshi Maity",
+                "maitydibyadarshi2022@gmail.com",
                 "Notifications & Search",
                 "/images/dibodarshi.jpg",
                 List.of(
@@ -305,3 +310,4 @@ public class MemberService {
                 .orElse(null);
     }
 }
+

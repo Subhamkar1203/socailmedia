@@ -1,5 +1,7 @@
 package com.socialmedia.entity;
 
-public @interface Entity {
-
+@Deprecated
+final class EntityPlaceholder {
+    private EntityPlaceholder() {
+    }
 }

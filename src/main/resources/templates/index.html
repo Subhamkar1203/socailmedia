@@ -22,6 +22,10 @@
         <p class="eyebrow">Meet Our Team</p>
         <h1>Builders behind the platform</h1>
         <p class="hero-copy">Explore the backend ownership across authentication, posts, social graph, reactions, and discovery.</p>
+        <div class="hero-actions hero-actions-split">
+            <a class="primary-button" th:href="@{/groups}">Open Groups UI</a>
+            <a class="secondary-button" th:href="@{/all-groups}">View All Groups</a>
+        </div>
     </section>
 
     <section class="member-grid">
@@ -31,6 +35,7 @@
             </div>
             <div class="member-card-body">
                 <a class="member-name" th:href="@{/member/{id}(id=${member.id})}" th:text="${member.name}">Member Name</a>
+                <p class="member-email" th:text="${member.email}">member@example.com</p>
                 <p class="member-role" th:text="${member.role}">Role</p>
             </div>
         </article>
