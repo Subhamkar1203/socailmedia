@@ -58,14 +58,6 @@
             <artifactId>jakarta.transaction-api</artifactId>
         </dependency>
         <dependency>
-<<<<<<< HEAD
-            <groupId>com.mysql</groupId>
-            <artifactId>mysql-connector-j</artifactId>
-            <scope>runtime</scope>
-        </dependency>
-        <dependency>
-=======
->>>>>>> e677598e4fb807812d7e65541698d9d17537dadf
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
