@@ -17,7 +17,6 @@ public class Like {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "likeid")
     private int likeId;
-
     @Column(name = "userID", nullable = false)
     private Integer userId;
 
