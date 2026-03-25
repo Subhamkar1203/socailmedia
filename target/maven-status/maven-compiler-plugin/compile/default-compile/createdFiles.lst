@@ -21,6 +21,7 @@ com\socialmedia\repository\LikeRepository.class
 com\socialmedia\controller\LikeDashboardController.class
 com\socialmedia\repository\GroupsRepository.class
 com\socialmedia\dto\FriendResponseDTO.class
+com\socialmedia\service\impl\LikeDataService.class
 com\socialmedia\dto\LikeResponseDTO.class
 com\socialmedia\exception\LikeNotFoundException.class
 com\socialmedia\controller\CommentController.class
