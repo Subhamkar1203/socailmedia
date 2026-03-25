@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Friends — SocialMedia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg:        #0d0f14;
+            --surface:   #161820;
+            --card:      #1c1e28;
+            --border:    #2a2d3a;
+            --accent:    #6c63ff;
+            --accent2:   #ff6584;
+            --green:     #3ecf8e;
+            --yellow:    #f5c842;
+            --text:      #e8eaf0;
+            --muted:     #6b7280;
+            --radius:    14px;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            background-image:
+                radial-gradient(ellipse 80% 50% at 10% 10%, rgba(108,99,255,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 90% 80%, rgba(255,101,132,0.06) 0%, transparent 50%);
+        }
+
+        /* ── TOP NAV ── */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 40px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(13,15,20,0.85);
+            backdrop-filter: blur(12px);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .nav-brand {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.3rem;
+            letter-spacing: -0.5px;
+            color: var(--text);
+        }
+        .nav-brand span { color: var(--accent); }
+        .nav-links { display: flex; gap: 8px; }
+        .nav-links a {
+            font-size: 0.85rem;
+            color: var(--muted);
+            text-decoration: none;
+            padding: 7px 14px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        /* ── LAYOUT ── */
+        .page { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+
+        .page-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            margin-bottom: 36px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .page-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -1px;
+        }
+        .page-title span {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 400;
+            font-family: 'DM Sans', sans-serif;
+            color: var(--muted);
+            letter-spacing: 0;
+            margin-top: 6px;
+        }
+
+        /* ── STATS ROW ── */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 32px;
+        }
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: border-color 0.2s;
+        }
+        .stat-card:hover { border-color: var(--accent); }
+        .stat-icon {
+            width: 44px; height: 44px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+        .stat-icon.purple { background: rgba(108,99,255,0.15); }
+        .stat-icon.green  { background: rgba(62,207,142,0.15); }
+        .stat-icon.yellow { background: rgba(245,200,66,0.15); }
+        .stat-value {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+        .stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+        /* ── SEND REQUEST FORM ── */
+        .send-form-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px 28px;
+            margin-bottom: 32px;
+        }
+        .send-form-card h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .send-form-card h3::before {
+            content: '';
+            display: inline-block;
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+        .form-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            min-width: 160px;
+        }
+        .form-group label {
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        input[type="number"], input[type="text"] {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            padding: 10px 14px;
+            outline: none;
+            transition: border-color 0.2s;
+            width: 100%;
+        }
+        input[type="number"]:focus, input[type="text"]:focus {
+            border-color: var(--accent);
+        }
+        input[type="number"]::placeholder, input[type="text"]::placeholder {
+            color: var(--muted);
+        }
+
+        /* ── BUTTONS ── */
+        .btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-primary:hover { background: #5850e6; transform: translateY(-1px); }
+        .btn-success { background: var(--green); color: #0d1a12; }
+        .btn-success:hover { background: #32b87a; }
+        .btn-danger  { background: rgba(255,101,132,0.15); color: var(--accent2); border: 1px solid rgba(255,101,132,0.3); }
+        .btn-danger:hover { background: rgba(255,101,132,0.25); }
+        .btn-ghost   { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+        .btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+        .btn-sm { padding: 6px 14px; font-size: 0.8rem; }
+
+        /* ── TABS & FILTERS ── */
+        .tabs-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 4px;
+        }
+        .tab-btn {
+            padding: 8px 20px;
+            border-radius: 7px;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex; align-items: center; gap: 7px;
+        }
+        .tab-btn.active { background: var(--card); color: var(--text); }
+        .tab-btn .badge {
+            background: var(--accent);
+            color: #fff;
+            font-size: 0.7rem;
+            padding: 1px 6px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .tab-btn.pending-tab .badge { background: var(--yellow); color: #1a1a00; }
+
+        .search-filter {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .search-input-wrap {
+            position: relative;
+        }
+        .search-input-wrap input {
+            padding-left: 36px;
+            width: 220px;
+        }
+        .search-icon {
+            position: absolute;
+            left: 12px; top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 0.9rem;
+            pointer-events: none;
+        }
+
+        /* ── FRIEND CARDS GRID ── */
+        .friends-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .friend-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            transition: all 0.25s;
+            animation: fadeUp 0.4s ease both;
+        }
+        .friend-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(108,99,255,0.1);
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .friend-top {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .avatar {
+            width: 48px; height: 48px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        .avatar.purple { background: rgba(108,99,255,0.2); color: var(--accent); }
+        .avatar.green  { background: rgba(62,207,142,0.2); color: var(--green); }
+        .avatar.pink   { background: rgba(255,101,132,0.2); color: var(--accent2); }
+        .avatar.yellow { background: rgba(245,200,66,0.2); color: var(--yellow); }
+
+        .friend-info { flex: 1; min-width: 0; }
+        .friend-name {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .friend-id {
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .status-badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            flex-shrink: 0;
+        }
+        .status-badge::before {
+            content: '';
+            width: 6px; height: 6px;
+            border-radius: 50%;
+        }
+        .status-badge.accepted {
+            background: rgba(62,207,142,0.12);
+            color: var(--green);
+        }
+        .status-badge.accepted::before { background: var(--green); }
+        .status-badge.pending {
+            background: rgba(245,200,66,0.12);
+            color: var(--yellow);
+        }
+        .status-badge.pending::before { background: var(--yellow); }
+
+        .friend-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* ── PENDING REQUEST CARDS ── */
+        .request-card {
+            background: var(--card);
+            border: 1px solid rgba(245,200,66,0.2);
+            border-radius: var(--radius);
+            padding: 20px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            animation: fadeUp 0.4s ease both;
+            transition: border-color 0.2s;
+        }
+        .request-card:hover { border-color: rgba(245,200,66,0.5); }
+        .request-left { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; }
+        .request-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+        /* ── EMPTY STATE ── */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            grid-column: 1 / -1;
+        }
+        .empty-icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.4; }
+        .empty-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .empty-sub { color: var(--muted); font-size: 0.88rem; }
+
+        /* ── TOAST ── */
+        #toast {
+            position: fixed;
+            bottom: 30px; right: 30px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 20px;
+            font-size: 0.88rem;
+            display: flex; align-items: center; gap: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+            transform: translateY(80px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(.34,1.56,.64,1);
+            z-index: 999;
+            max-width: 320px;
+        }
+        #toast.show { transform: translateY(0); opacity: 1; }
+        #toast.success { border-color: var(--green); }
+        #toast.error   { border-color: var(--accent2); }
+
+        /* ── MODAL ── */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            width: 100%;
+            max-width: 400px;
+            animation: fadeUp 0.3s ease;
+        }
+        .modal h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .modal p { color: var(--muted); font-size: 0.88rem; margin-bottom: 24px; }
+        .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+        /* ── DIVIDER ── */
+        .section-divider {
+            display: flex; align-items: center; gap: 14px;
+            margin: 28px 0 20px;
+            color: var(--muted);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .section-divider::before, .section-divider::after {
+            content: ''; flex: 1; height: 1px; background: var(--border);
+        }
+
+        @media (max-width: 640px) {
+            nav { padding: 14px 20px; }
+            .page { padding: 24px 16px; }
+            .stats-row { grid-template-columns: 1fr; }
+            .page-title { font-size: 1.6rem; }
+            .friends-grid { grid-template-columns: 1fr; }
+            .search-input-wrap input { width: 160px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+    <div class="nav-brand">social<span>.</span>media</div>
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/friends" class="active">Friends</a>
+        <a href="/notifications">Notifications</a>
+        <a href="/messages">Messages</a>
+    </div>
+</nav>
+
+<!-- ── PAGE ── -->
+<div class="page">
+
+    <!-- Header -->
+    <div class="page-header">
+        <div class="page-title">
+            Friends
+            <span>Manage your connections</span>
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-icon purple">👥</div>
+            <div>
+                <div class="stat-value" id="stat-friends">0</div>
+                <div class="stat-label">Total Friends</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon yellow">⏳</div>
+            <div>
+                <div class="stat-value" id="stat-pending">0</div>
+                <div class="stat-label">Pending Requests</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon green">✅</div>
+            <div>
+                <div class="stat-value" id="stat-accepted">0</div>
+                <div class="stat-label">Accepted</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Send Friend Request Form -->
+    <div class="send-form-card">
+        <h3>Send Friend Request</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Your User ID (Sender)</label>
+                <input type="number" id="senderID" placeholder="e.g. 1" min="1"/>
+            </div>
+            <div class="form-group">
+                <label>Target User ID (Receiver)</label>
+                <input type="number" id="receiverID" placeholder="e.g. 2" min="1"/>
+            </div>
+            <div class="form-group" style="justify-content: flex-end;">
+                <label>&nbsp;</label>
+                <button class="btn btn-primary" onclick="sendRequest()">
+                    ➕ Send Request
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs + Search -->
+    <div class="tabs-bar">
+        <div class="tabs">
+            <button class="tab-btn active" id="tab-friends" onclick="switchTab('friends')">
+                👥 My Friends
+                <span class="badge" id="badge-friends">0</span>
+            </button>
+            <button class="tab-btn pending-tab" id="tab-pending" onclick="switchTab('pending')">
+                ⏳ Pending
+                <span class="badge" id="badge-pending">0</span>
+            </button>
+        </div>
+
+        <div class="search-filter">
+            <div class="search-input-wrap">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="Search by username..." oninput="filterCards()"/>
+            </div>
+            <div class="form-group" style="min-width:130px;">
+                <input type="number" id="viewUserID" placeholder="View UserID" min="1"/>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="loadAll()">Load</button>
+        </div>
+    </div>
+
+    <!-- Friends List -->
+    <div id="panel-friends">
+        <div class="friends-grid" id="friends-grid">
+            <div class="empty-state">
+                <div class="empty-icon">👥</div>
+                <div class="empty-title">No friends loaded</div>
+                <div class="empty-sub">Enter your User ID above and click Load</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Requests -->
+    <div id="panel-pending" style="display:none;">
+        <div id="pending-list">
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <div class="empty-title">No pending requests</div>
+                <div class="empty-sub">Enter your User ID above and click Load</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ── UNFRIEND CONFIRM MODAL ── -->
+<div class="modal-overlay" id="unfriend-modal">
+    <div class="modal">
+        <h3>Unfriend User?</h3>
+        <p>This will remove them from your friends list. You can always send a new request later.</p>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-danger" onclick="confirmUnfriend()">Unfriend</button>
+        </div>
+    </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div id="toast"></div>
+
+<script>
+    const BASE = '';  // same origin — Spring Boot on port 8085
+
+    let currentUserID  = null;
+    let friendsData    = [];
+    let pendingData    = [];
+    let pendingUnfriend = { currentUserID: null, targetUserID: null };
+
+    const avatarColors = ['purple','green','pink','yellow'];
+    function getColor(name) {
+        let hash = 0;
+        for (let c of name) hash += c.charCodeAt(0);
+        return avatarColors[hash % avatarColors.length];
+    }
+    function getInitials(name) {
+        return name ? name.slice(0,2).toUpperCase() : '??';
+    }
+
+    // ── TOAST ──────────────────────────────────────────────────────────────
+    function showToast(msg, type = 'success') {
+        const t = document.getElementById('toast');
+        t.className = `show ${type}`;
+        t.innerHTML = (type === 'success' ? '✅' : '❌') + ' ' + msg;
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => { t.className = ''; }, 3500);
+    }
+
+    // ── TABS ───────────────────────────────────────────────────────────────
+    function switchTab(tab) {
+        document.getElementById('panel-friends').style.display = tab === 'friends' ? '' : 'none';
+        document.getElementById('panel-pending').style.display = tab === 'pending' ? '' : 'none';
+        document.getElementById('tab-friends').classList.toggle('active', tab === 'friends');
+        document.getElementById('tab-pending').classList.toggle('active', tab === 'pending');
+    }
+
+    // ── LOAD ALL ───────────────────────────────────────────────────────────
+    async function loadAll() {
+        const uid = parseInt(document.getElementById('viewUserID').value);
+        if (!uid) { showToast('Enter a valid User ID', 'error'); return; }
+        currentUserID = uid;
+        await Promise.all([loadFriends(uid), loadPending(uid)]);
+    }
+
+    // ── LOAD FRIENDS ───────────────────────────────────────────────────────
+    async function loadFriends(userID) {
+        try {
+            const res = await fetch(`${BASE}/friends?userID=${userID}`);
+            if (!res.ok) throw new Error(await res.text());
+            friendsData = await res.json();
+            renderFriends(friendsData);
+            document.getElementById('stat-friends').textContent  = friendsData.length;
+            document.getElementById('stat-accepted').textContent = friendsData.length;
+            document.getElementById('badge-friends').textContent = friendsData.length;
+        } catch(e) { showToast(e.message, 'error'); }
+    }
+
+    // ── LOAD PENDING ───────────────────────────────────────────────────────
+    async function loadPending(userID) {
+        try {
+            const res = await fetch(`${BASE}/friends/requests?userID=${userID}`);
+            if (!res.ok) throw new Error(await res.text());
+            pendingData = await res.json();
+            renderPending(pendingData);
+            document.getElementById('stat-pending').textContent  = pendingData.length;
+            document.getElementById('badge-pending').textContent = pendingData.length;
+        } catch(e) { showToast(e.message, 'error'); }
+    }
+
+    // ── RENDER FRIENDS ─────────────────────────────────────────────────────
+    function renderFriends(list) {
+        const grid = document.getElementById('friends-grid');
+        if (!list.length) {
+            grid.innerHTML = `<div class="empty-state">
+                <div class="empty-icon">👥</div>
+                <div class="empty-title">No friends yet</div>
+                <div class="empty-sub">Send a friend request to get started</div>
+            </div>`;
+            return;
+        }
+        grid.innerHTML = list.map((f, i) => {
+            // Determine which user is the "other" person
+            const isUser1 = f.userID1 === currentUserID;
+            const otherID   = isUser1 ? f.userID2 : f.userID1;
+            const otherName = isUser1 ? f.username2 : f.username1;
+            const color = getColor(otherName);
+            return `
+            <div class="friend-card" style="animation-delay:${i*0.05}s" id="fc-${f.friendshipID}">
+                <div class="friend-top">
+                    <div class="avatar ${color}">${getInitials(otherName)}</div>
+                    <div class="friend-info">
+                        <div class="friend-name">${otherName}</div>
+                        <div class="friend-id">ID: ${otherID} &nbsp;·&nbsp; #${f.friendshipID}</div>
+                    </div>
+                    <span class="status-badge accepted">Friends</span>
+                </div>
+                <div class="friend-actions">
+                    <button class="btn btn-danger btn-sm"
+                        onclick="openUnfriend(${currentUserID}, ${otherID})">
+                        🚫 Unfriend
+                    </button>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    // ── RENDER PENDING ─────────────────────────────────────────────────────
+    function renderPending(list) {
+        const wrap = document.getElementById('pending-list');
+        if (!list.length) {
+            wrap.innerHTML = `<div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <div class="empty-title">No pending requests</div>
+                <div class="empty-sub">You're all caught up!</div>
+            </div>`;
+            return;
+        }
+        wrap.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px;">` +
+        list.map((f, i) => `
+            <div class="request-card" style="animation-delay:${i*0.05}s" id="rc-${f.friendshipID}">
+                <div class="request-left">
+                    <div class="avatar ${getColor(f.username1)}">${getInitials(f.username1)}</div>
+                    <div class="friend-info">
+                        <div class="friend-name">${f.username1}</div>
+                        <div class="friend-id">User ID: ${f.userID1} &nbsp;·&nbsp; Request #${f.friendshipID}</div>
+                    </div>
+                    <span class="status-badge pending">Pending</span>
+                </div>
+                <div class="request-actions">
+                    <button class="btn btn-success btn-sm"
+                        onclick="acceptRequest(${f.friendshipID}, ${currentUserID})">
+                        ✓ Accept
+                    </button>
+                    <button class="btn btn-danger btn-sm"
+                        onclick="rejectRequest(${f.friendshipID}, ${currentUserID})">
+                        ✕ Reject
+                    </button>
+                </div>
+            </div>`).join('') + `</div>`;
+    }
+
+    // ── SEND REQUEST ───────────────────────────────────────────────────────
+    async function sendRequest() {
+        const senderID   = parseInt(document.getElementById('senderID').value);
+        const receiverID = parseInt(document.getElementById('receiverID').value);
+        if (!senderID || !receiverID) { showToast('Fill in both User IDs', 'error'); return; }
+        if (senderID === receiverID)  { showToast('Cannot add yourself', 'error'); return; }
+        try {
+            const res = await fetch(`${BASE}/friends/request/${receiverID}?senderID=${senderID}`, { method:'POST' });
+            const data = await res.text();
+            if (!res.ok) throw new Error(data);
+            showToast('Friend request sent! ✉️');
+            if (currentUserID) loadAll();
+        } catch(e) { showToast(e.message, 'error'); }
+    }
+
+    // ── ACCEPT REQUEST ─────────────────────────────────────────────────────
+    async function acceptRequest(friendshipID, userID) {
+        try {
+            const res = await fetch(`${BASE}/friends/accept/${friendshipID}?currentUserID=${userID}`, { method:'POST' });
+            const data = await res.text();
+            if (!res.ok) throw new Error(data);
+            showToast('Friend request accepted! 🎉');
+            document.getElementById(`rc-${friendshipID}`)?.remove();
+            loadAll();
+        } catch(e) { showToast(e.message, 'error'); }
+    }
+
+    // ── REJECT REQUEST ─────────────────────────────────────────────────────
+    async function rejectRequest(friendshipID, userID) {
+        try {
+            const res = await fetch(`${BASE}/friends/reject/${friendshipID}?currentUserID=${userID}`, { method:'POST' });
+            const data = await res.text();
+            if (!res.ok) throw new Error(data);
+            showToast('Request rejected');
+            document.getElementById(`rc-${friendshipID}`)?.remove();
+            loadAll();
+        } catch(e) { showToast(e.message, 'error'); }
+    }
+
+    // ── UNFRIEND MODAL ─────────────────────────────────────────────────────
+    function openUnfriend(currentUserID, targetUserID) {
+        pendingUnfriend = { currentUserID, targetUserID };
+        document.getElementById('unfriend-modal').classList.add('open');
+    }
+    function closeModal() {
+        document.getElementById('unfriend-modal').classList.remove('open');
+    }
+    async function confirmUnfriend() {
+        const { currentUserID, targetUserID } = pendingUnfriend;
+        closeModal();
+        try {
+            const res = await fetch(`${BASE}/friends/unfriend/${targetUserID}?currentUserID=${currentUserID}`, { method:'POST' });
+            const data = await res.text();
+            if (!res.ok) throw new Error(data);
+            showToast('Unfriended successfully');
+            loadAll();
+        } catch(e) { showToast(e.message, 'error'); }
+    }
+
+    // ── SEARCH FILTER ──────────────────────────────────────────────────────
+    function filterCards() {
+        const q = document.getElementById('searchInput').value.toLowerCase().trim();
+        const activeTab = document.getElementById('tab-friends').classList.contains('active') ? 'friends' : 'pending';
+
+        if (activeTab === 'friends') {
+            const filtered = q
+                ? friendsData.filter(f => f.username1.toLowerCase().includes(q) || f.username2.toLowerCase().includes(q))
+                : friendsData;
+            renderFriends(filtered);
+        } else {
+            const filtered = q
+                ? pendingData.filter(f => f.username1.toLowerCase().includes(q))
+                : pendingData;
+            renderPending(filtered);
+        }
+    }
+
+    // Close modal on overlay click
+    document.getElementById('unfriend-modal').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+</script>
+
+</body>
+</html>
