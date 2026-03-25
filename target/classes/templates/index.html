@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meet Our Team</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="page-shell">
+<header class="site-header">
+    <div class="brand-wrap">
+        <span class="brand-kicker">Social Media Platform</span>
+        <a class="brand-title" th:href="@{/}">DevConnect</a>
+    </div>
+</header>
+
+<main class="page-content">
+    <section class="hero-card">
+        <p class="eyebrow">Meet Our Team</p>
+        <h1>Builders behind the platform</h1>
+        <p class="hero-copy">Explore the backend ownership across authentication, posts, social graph, reactions, and discovery.</p>
+        <div class="hero-actions hero-actions-split">
+            <a class="primary-button" th:href="@{/groups}">Open Groups UI</a>
+            <a class="secondary-button" th:href="@{/all-groups}">View All Groups</a>
+        </div>
+    </section>
+
+    <section class="member-grid">
+        <article class="member-card" th:each="member : ${members}">
+            <div class="avatar-ring">
+                <img class="member-avatar" th:src="@{${member.imagePath}}" th:alt="${member.name + ' profile picture'}">
+            </div>
+            <div class="member-card-body">
+                <a class="member-name" th:href="@{/member/{id}(id=${member.id})}" th:text="${member.name}">Member Name</a>
+                <p class="member-email" th:text="${member.email}">member@example.com</p>
+                <p class="member-role" th:text="${member.role}">Role</p>
+            </div>
+        </article>
+    </section>
+</main>
+</body>
+</html>
