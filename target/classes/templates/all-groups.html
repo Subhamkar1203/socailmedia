@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Groups | DevConnect</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="page-shell">
+<header class="site-header">
+    <div class="brand-wrap">
+        <span class="brand-kicker">Social Media Platform</span>
+        <a class="brand-title" th:href="@{/}">DevConnect</a>
+    </div>
+</header>
+
+<main class="page-content">
+    <a class="back-button" th:href="@{/groups}">Back to group management</a>
+
+    <section class="hero-card groups-hero">
+        <div>
+            <p class="eyebrow">All Groups</p>
+            <h1>Complete group directory</h1>
+            <p class="hero-copy">This endpoint lists every group record returned by the service layer. Use the separate <code>/groups</code> UI for searching, updating, and deleting by Group ID.</p>
+        </div>
+
+        <div class="stats-grid">
+            <article class="stat-card">
+                <span class="stat-label">Total Groups</span>
+                <strong class="stat-value" th:text="${groupCount}">0</strong>
+            </article>
+            <article class="stat-card">
+                <span class="stat-label">Unique Admins</span>
+                <strong class="stat-value" th:text="${adminCount}">0</strong>
+            </article>
+            <article class="stat-card">
+                <span class="stat-label">Assigned Admin IDs</span>
+                <strong class="stat-value" th:text="${groupsWithAdmin}">0</strong>
+            </article>
+        </div>
+    </section>
+
+    <section class="detail-panel group-table-panel">
+        <div class="section-heading">
+            <h2>All Group Records</h2>
+            <p>Group names render with a fallback label if the stored value is empty.</p>
+        </div>
+
+        <div class="group-table-wrap" th:if="${!#lists.isEmpty(groups)}">
+            <table class="group-table">
+                <thead>
+                <tr>
+                    <th>Group ID</th>
+                    <th>Group Name</th>
+                    <th>Admin ID</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="group : ${groups}">
+                    <td th:text="${group.groupID}">0</td>
+                    <td th:text="${!#strings.isEmpty(group.groupName) ? group.groupName : 'Unnamed Group'}">Group Name</td>
+                    <td th:text="${group.adminID != null ? group.adminID : 'N/A'}">N/A</td>
+                    <td>
+                        <a class="secondary-button small-button" th:href="@{/groups(groupId=${group.groupID})}">Manage</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(groups)}">
+            <h3>No groups found</h3>
+            <p>The service returned an empty list, so there is nothing to render yet.</p>
+        </div>
+    </section>
+</main>
+</body>
+</html>
