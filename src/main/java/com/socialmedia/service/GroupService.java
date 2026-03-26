@@ -15,5 +15,4 @@ public interface GroupService {
 
     GroupResponseDTO updateGroup(Integer id, GroupControllerDTO dto);
 
-    void deleteGroup(Integer id);
 }
