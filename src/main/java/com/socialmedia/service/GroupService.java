@@ -1,13 +1,19 @@
 package com.socialmedia.service;
 
 import com.socialmedia.dto.GroupControllerDTO;
-import com.socialmedia.entity.Groups;
+import com.socialmedia.dto.GroupResponseDTO;
+
 import java.util.List;
 
 public interface GroupService {
-    List<Groups> getAllGroups();
-    Groups getGroupById(Integer id);
-    Groups createGroup(GroupControllerDTO dto);
-    Groups updateGroup(Integer id, GroupControllerDTO dto);
+
+    GroupResponseDTO createGroup(GroupControllerDTO dto);
+
+    List<GroupResponseDTO> getAllGroups();
+
+    GroupResponseDTO getGroupById(Integer id);
+
+    GroupResponseDTO updateGroup(Integer id, GroupControllerDTO dto);
+
     void deleteGroup(Integer id);
 }
