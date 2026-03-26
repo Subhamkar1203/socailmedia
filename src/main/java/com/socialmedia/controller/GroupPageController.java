@@ -1,12 +1,10 @@
 package com.socialmedia.controller;
 
-import com.socialmedia.entity.Groups;
+import com.socialmedia.dto.GroupResponseDTO;
 import com.socialmedia.service.GroupService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -22,8 +20,8 @@ public class GroupPageController {
 
     @GetMapping("/groups")
     public String groupsPage(@RequestParam(required = false) Integer groupId, Model model) {
-        List<Groups> groups = groupService.getAllGroups();
-        Groups selectedGroup = null;
+        List<GroupResponseDTO> groups = groupService.getAllGroups();
+        GroupResponseDTO selectedGroup = null;
 
         if (groupId != null) {
             selectedGroup = groups.stream()
@@ -45,7 +43,7 @@ public class GroupPageController {
 
     @GetMapping("/all-groups")
     public String allGroupsPage(Model model) {
-        List<Groups> groups = groupService.getAllGroups();
+        List<GroupResponseDTO> groups = groupService.getAllGroups();
         populateGroupModel(model, groups, null);
         return "all-groups";
     }
@@ -60,12 +58,12 @@ public class GroupPageController {
         return "redirect:/groups?groupId=" + id;
     }
 
-    private void populateGroupModel(Model model, List<Groups> groups, Groups selectedGroup) {
+    private void populateGroupModel(Model model, List<GroupResponseDTO> groups, GroupResponseDTO selectedGroup) {
         model.addAttribute("groups", groups);
         model.addAttribute("selectedGroup", selectedGroup);
         model.addAttribute("groupCount", groups.size());
         model.addAttribute("adminCount", groups.stream()
-                .map(Groups::getAdminID)
+                .map(GroupResponseDTO::getAdminID)
                 .filter(adminId -> adminId != null)
                 .collect(Collectors.toSet())
                 .size());
