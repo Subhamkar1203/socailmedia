@@ -3,6 +3,7 @@ package com.socialmedia.service.impl;
 import com.socialmedia.dto.FriendResponseDTO;
 import com.socialmedia.entity.Friends;
 import com.socialmedia.entity.User;
+import com.socialmedia.exception.*;
 import com.socialmedia.repository.FriendsRepository;
 import com.socialmedia.repository.UserRepository;
 import com.socialmedia.service.FriendService;
@@ -24,28 +25,39 @@ public class FriendServiceImpl implements FriendService {
 
     // ── Helper: Friends entity → DTO ─────────────────────────────────────────
     private FriendResponseDTO toDTO(Friends f) {
-        return new FriendResponseDTO(
-                f.getFriendshipID(),
-                f.getUserID1().getUserID(),
-                f.getUserID1().getUsername(),
-                f.getUserID2().getUserID(),
-                f.getUserID2().getUsername(),
-                f.getStatus().name());
+        FriendResponseDTO dto = new FriendResponseDTO();
+        dto.setFriendshipID(f.getFriendshipID());
+        dto.setUserID1(f.getUserID1().getUserID());
+        dto.setUsername1(f.getUserID1().getUsername());
+        dto.setUserID2(f.getUserID2().getUserID());
+        dto.setUsername2(f.getUserID2().getUsername());
+        dto.setStatus(f.getStatus().name());
+        return dto;
     }
 
     // ── 1. Send Friend Request ────────────────────────────────────────────────
     @Override
     public FriendResponseDTO sendRequest(Integer senderID, Integer receiverID) {
 
+        // Cannot send to self
+        if (senderID.equals(receiverID)) {
+            throw new SelfFriendRequestException();
+        }
+
         User sender = userRepository.findById(senderID)
-                .orElseThrow(() -> new RuntimeException("Sender not found: " + senderID));
+                .orElseThrow(() -> new UserNotFoundException(senderID));
 
         User receiver = userRepository.findById(receiverID)
-                .orElseThrow(() -> new RuntimeException("Receiver not found: " + receiverID));
+                .orElseThrow(() -> new UserNotFoundException(receiverID));
 
+        // Check if friendship or request already exists
         Optional<Friends> existing = friendsRepository.findFriendship(sender, receiver);
         if (existing.isPresent()) {
-            throw new RuntimeException("Friend request already exists or users are already friends.");
+            if (existing.get().getStatus() == Friends.FriendStatus.accepted) {
+                throw new AlreadyFriendsException();
+            } else {
+                throw new FriendRequestAlreadyExistsException();
+            }
         }
 
         Friends request = new Friends();
@@ -61,13 +73,15 @@ public class FriendServiceImpl implements FriendService {
     public FriendResponseDTO acceptRequest(Integer friendshipID, Integer currentUserID) {
 
         Friends friendship = friendsRepository.findById(friendshipID)
-                .orElseThrow(() -> new RuntimeException("Friend request not found: " + friendshipID));
+                .orElseThrow(() -> new FriendRequestNotFoundException(friendshipID));
 
+        // Only the receiver (userID2) can accept
         if (!friendship.getUserID2().getUserID().equals(currentUserID)) {
-            throw new RuntimeException("Only the receiver can accept this request.");
+            throw new UnauthorizedFriendActionException("accept");
         }
+
         if (friendship.getStatus() != Friends.FriendStatus.pending) {
-            throw new RuntimeException("Request is not in pending state.");
+            throw new FriendRequestNotPendingException();
         }
 
         friendship.setStatus(Friends.FriendStatus.accepted);
@@ -79,13 +93,15 @@ public class FriendServiceImpl implements FriendService {
     public String rejectRequest(Integer friendshipID, Integer currentUserID) {
 
         Friends friendship = friendsRepository.findById(friendshipID)
-                .orElseThrow(() -> new RuntimeException("Friend request not found: " + friendshipID));
+                .orElseThrow(() -> new FriendRequestNotFoundException(friendshipID));
 
+        // Only the receiver (userID2) can reject
         if (!friendship.getUserID2().getUserID().equals(currentUserID)) {
-            throw new RuntimeException("Only the receiver can reject this request.");
+            throw new UnauthorizedFriendActionException("reject");
         }
+
         if (friendship.getStatus() != Friends.FriendStatus.pending) {
-            throw new RuntimeException("Request is not in pending state.");
+            throw new FriendRequestNotPendingException();
         }
 
         friendsRepository.delete(friendship);
@@ -96,17 +112,22 @@ public class FriendServiceImpl implements FriendService {
     @Override
     public String unfriend(Integer currentUserID, Integer targetUserID) {
 
+        // Cannot unfriend self
+        if (currentUserID.equals(targetUserID)) {
+            throw new SelfFriendRequestException();
+        }
+
         User currentUser = userRepository.findById(currentUserID)
-                .orElseThrow(() -> new RuntimeException("User not found: " + currentUserID));
+                .orElseThrow(() -> new UserNotFoundException(currentUserID));
 
         User targetUser = userRepository.findById(targetUserID)
-                .orElseThrow(() -> new RuntimeException("User not found: " + targetUserID));
+                .orElseThrow(() -> new UserNotFoundException(targetUserID));
 
         Friends friendship = friendsRepository.findFriendship(currentUser, targetUser)
-                .orElseThrow(() -> new RuntimeException("No friendship exists between these users."));
+                .orElseThrow(FriendshipNotFoundException::new);
 
         if (friendship.getStatus() != Friends.FriendStatus.accepted) {
-            throw new RuntimeException("Users are not friends yet.");
+            throw new NotFriendsException();
         }
 
         friendsRepository.delete(friendship);
@@ -118,7 +139,7 @@ public class FriendServiceImpl implements FriendService {
     public List<FriendResponseDTO> getFriends(Integer userID) {
 
         User user = userRepository.findById(userID)
-                .orElseThrow(() -> new RuntimeException("User not found: " + userID));
+                .orElseThrow(() -> new UserNotFoundException(userID));
 
         return friendsRepository.findAcceptedFriends(user)
                 .stream()
@@ -126,12 +147,12 @@ public class FriendServiceImpl implements FriendService {
                 .collect(Collectors.toList());
     }
 
-    // ── 6. Get Pending Requests (received by this user) ───────────────────────
+    // ── 6. Get Pending Requests ───────────────────────────────────────────────
     @Override
     public List<FriendResponseDTO> getPendingRequests(Integer userID) {
 
         User user = userRepository.findById(userID)
-                .orElseThrow(() -> new RuntimeException("User not found: " + userID));
+                .orElseThrow(() -> new UserNotFoundException(userID));
 
         return friendsRepository.findByUserID2AndStatus(user, Friends.FriendStatus.pending)
                 .stream()

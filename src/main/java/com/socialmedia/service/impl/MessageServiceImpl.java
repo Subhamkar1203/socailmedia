@@ -4,6 +4,7 @@ import com.socialmedia.dto.MessageRequestDTO;
 import com.socialmedia.dto.MessageResponseDTO;
 import com.socialmedia.entity.Message;
 import com.socialmedia.entity.User;
+import com.socialmedia.exception.*;
 import com.socialmedia.repository.MessageRepository;
 import com.socialmedia.repository.UserRepository;
 import com.socialmedia.service.MessageService;
@@ -17,6 +18,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class MessageServiceImpl implements MessageService {
+
+    private static final int MAX_MESSAGE_LENGTH = 1000;
 
     @Autowired
     private MessageRepository messageRepository;
@@ -37,21 +40,32 @@ public class MessageServiceImpl implements MessageService {
         return dto;
     }
 
-    // ── 1. POST /messages/send ────────────────────────────────────────────────
+    // ── 1. Send Message ───────────────────────────────────────────────────────
     @Override
     public MessageResponseDTO sendMessage(MessageRequestDTO request) {
 
-        User sender = userRepository.findById(request.getSenderID())
-                .orElseThrow(() -> new RuntimeException("Sender not found: " + request.getSenderID()));
-
-        User receiver = userRepository.findById(request.getReceiverID())
-                .orElseThrow(() -> new RuntimeException("Receiver not found: " + request.getReceiverID()));
-
-        if (request.getMessageText() == null || request.getMessageText().trim().isEmpty()) {
-            throw new RuntimeException("Message text cannot be empty.");
+        // Cannot message self
+        if (request.getSenderID().equals(request.getReceiverID())) {
+            throw new SelfMessageException();
         }
 
-        // Generate a unique messageID based on current time
+        // Message cannot be empty
+        if (request.getMessageText() == null || request.getMessageText().trim().isEmpty()) {
+            throw new EmptyMessageException();
+        }
+
+        // Message cannot exceed max length
+        if (request.getMessageText().trim().length() > MAX_MESSAGE_LENGTH) {
+            throw new MessageTooLongException(MAX_MESSAGE_LENGTH);
+        }
+
+        User sender = userRepository.findById(request.getSenderID())
+                .orElseThrow(() -> new UserNotFoundException(request.getSenderID()));
+
+        User receiver = userRepository.findById(request.getReceiverID())
+                .orElseThrow(() -> new UserNotFoundException(request.getReceiverID()));
+
+        // Generate unique messageID from current timestamp
         int generatedID = (int) (Instant.now().toEpochMilli() % Integer.MAX_VALUE);
 
         Message message = new Message();
@@ -64,15 +78,20 @@ public class MessageServiceImpl implements MessageService {
         return toDTO(messageRepository.save(message));
     }
 
-    // ── 2. GET /messages/{user1}/{user2} ──────────────────────────────────────
+    // ── 2. Get Conversation ───────────────────────────────────────────────────
     @Override
     public List<MessageResponseDTO> getConversation(Integer user1ID, Integer user2ID) {
 
+        // Cannot get conversation with self
+        if (user1ID.equals(user2ID)) {
+            throw new SelfMessageException();
+        }
+
         User user1 = userRepository.findById(user1ID)
-                .orElseThrow(() -> new RuntimeException("User not found: " + user1ID));
+                .orElseThrow(() -> new UserNotFoundException(user1ID));
 
         User user2 = userRepository.findById(user2ID)
-                .orElseThrow(() -> new RuntimeException("User not found: " + user2ID));
+                .orElseThrow(() -> new UserNotFoundException(user2ID));
 
         return messageRepository.findConversation(user1, user2)
                 .stream()

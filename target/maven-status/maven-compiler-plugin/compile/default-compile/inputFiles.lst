@@ -2,6 +2,7 @@ C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\social
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\controller\CommentController.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\controller\EndpointController.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\controller\FriendController.java
+C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\controller\FriendPageController.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\controller\GroupController.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\controller\GroupPageController.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\controller\HomeController.java
@@ -9,6 +10,7 @@ C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\social
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\controller\LikeDashboardController.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\controller\MemberController.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\controller\MessageController.java
+C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\controller\MessagePageController.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\controller\NotificationController.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\controller\PostController.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\controller\UserController.java
@@ -18,10 +20,13 @@ C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\social
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\dto\LikeFilterResultDTO.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\dto\LikeRequestDTO.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\dto\LikeResponseDTO.java
+C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\dto\LoginRequest.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\dto\MessageRequestDTO.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\dto\MessageResponseDTO.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\dto\NotificationResponseDTO.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\dto\PostLikeSummaryDTO.java
+C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\dto\RegisterRequest.java
+C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\dto\UpdateProfileRequest.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\dto\UserLikeSummaryDTO.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\entity\Friends.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\entity\Groups.java
@@ -29,9 +34,21 @@ C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\social
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\entity\Message.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\entity\Notification.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\entity\User.java
+C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\exception\AlreadyFriendsException.java
+C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\exception\EmptyMessageException.java
+C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\exception\FriendRequestAlreadyExistsException.java
+C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\exception\FriendRequestNotFoundException.java
+C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\exception\FriendRequestNotPendingException.java
+C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\exception\FriendshipNotFoundException.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\exception\GlobalExceptionHandler.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\exception\LikeAlreadyExistsException.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\exception\LikeNotFoundException.java
+C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\exception\MessageTooLongException.java
+C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\exception\NotFriendsException.java
+C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\exception\SelfFriendRequestException.java
+C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\exception\SelfMessageException.java
+C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\exception\UnauthorizedFriendActionException.java
+C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\exception\UserNotFoundException.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\model\ApiEndpoint.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\model\Member.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\repository\FriendsRepository.java
@@ -40,6 +57,7 @@ C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\social
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\repository\MessageRepository.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\repository\NotificationRepository.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\repository\UserRepository.java
+C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\service\AuthService.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\service\FriendService.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\service\GroupService.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\service\impl\FriendServiceImpl.java
@@ -52,4 +70,5 @@ C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\social
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\service\MemberService.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\service\MessageService.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\service\NotificationService.java
+C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\service\UserService.java
 C:\Users\MD FAISAL ANIS\Desktop\socialmedia\socailmedia\src\main\java\com\socialmedia\SocialMediaApplication.java
