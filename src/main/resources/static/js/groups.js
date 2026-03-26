@@ -6,7 +6,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const searchForm = document.getElementById("group-search-form");
     const searchInput = document.getElementById("search-group-id");
     const updateForm = document.getElementById("group-update-form");
-    const deleteButton = document.getElementById("delete-group-button");
     const createForm = document.getElementById("group-create-form");
 
     const hiddenIdInput = document.getElementById("selected-group-id-input");
@@ -121,31 +120,8 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    if (deleteButton) {
-        deleteButton.addEventListener("click", async () => {
-            const id = getSelectedId();
-            if (!id) return showStatus("Select group first", "error");
-
-            if (!confirm(`Delete group ${id}?`)) return;
-
-            try {
-                const res = await fetch(`/api/groups/${id}`, {
-                    method: "DELETE",
-                });
-
-                if (!res.ok) throw new Error(await extractError(res));
-
-                showStatus("Deleted successfully");
-
-                setTimeout(() => {
-                    window.location.href = "/groups";
-                }, 500);
-
-            } catch (err) {
-                showStatus(err.message, "error");
-            }
-        });
-    }
+   
+    
 
     if (createForm) {
         createForm.addEventListener("submit", async (e) => {
