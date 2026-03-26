@@ -41,9 +41,5 @@ public class GroupController {
         return ResponseEntity.ok(groupService.updateGroup(id, dto));
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteGroup(@PathVariable Integer id) {
-        groupService.deleteGroup(id);
-        return ResponseEntity.noContent().build();
-    }
+   
 }
