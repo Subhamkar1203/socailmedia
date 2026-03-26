@@ -1,30 +1,29 @@
 package com.socialmedia.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
+import lombok.*;
 
-@jakarta.persistence.Entity
-@jakarta.persistence.Table(name = "`Groups`")
+@Table(name = "`Groups`")
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Entity
+@EqualsAndHashCode
 public class Groups {
 
     @Id
     @Column(name = "groupID")
+    @GeneratedValue(strategy= GenerationType.IDENTITY)
     private Integer groupID;
 
     @Column(name = "groupName")
     private String groupName;
 
-    @Column(name = "adminID")
-    private Integer adminID;
+    @ManyToOne
+    @JoinColumn(name ="adminID")
+    private User adminID;
 
-    public Groups() {}
 
-    public Integer getGroupID() { return groupID; }
-    public void setGroupID(Integer groupID) { this.groupID = groupID; }
 
-    public String getGroupName() { return groupName; }
-    public void setGroupName(String groupName) { this.groupName = groupName; }
-
-    public Integer getAdminID() { return adminID; }
-    public void setAdminID(Integer adminID) { this.adminID = adminID; }
 }

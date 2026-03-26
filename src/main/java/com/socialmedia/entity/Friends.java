@@ -15,11 +15,11 @@ public class Friends {
 
     @ManyToOne
     @JoinColumn(name = "userID1", nullable = false)
-    private User userID1;
+    private User userID1;//many friends getting request from one user
 
     @ManyToOne
     @JoinColumn(name = "userID2", nullable = false)
-    private User userID2;
+    private User userID2;//many friends sending request to one user
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)

@@ -12,10 +12,11 @@ public class Notification {
 
     @Id
     @Column(name = "notificationID", columnDefinition = "INT")
+    @GeneratedValue(strategy= GenerationType.IDENTITY)
     private Integer notificationID;
 
     @ManyToOne
-    @JoinColumn(name = "userID", nullable = false)
+    @JoinColumn(name = "userID")
     private User user;
 
     @Column(name = "content", columnDefinition = "TEXT")

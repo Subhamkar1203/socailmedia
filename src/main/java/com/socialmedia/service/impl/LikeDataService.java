@@ -53,7 +53,7 @@ public class LikeDataService {
         Map<Integer, List<Like>> likesByUser = new HashMap<>();
 
         for (Like like : allLikes) {
-            Integer userId = like.getUserId();
+            Integer userId = like.getUserId().getUserID();
             if (!likesByUser.containsKey(userId)) {
                 likesByUser.put(userId, new ArrayList<>());
             }
@@ -82,7 +82,7 @@ public class LikeDataService {
         Map<Integer, List<Like>> likesByPost = new HashMap<>();
 
         for (Like like : allLikes) {
-            Integer postId = like.getPostId();
+            Integer postId = like.getPostId().getPostID();
             if (!likesByPost.containsKey(postId)) {
                 likesByPost.put(postId, new ArrayList<>());
             }
@@ -115,7 +115,7 @@ public class LikeDataService {
         Set<Integer> postIds = new HashSet<>();
 
         for (Like like : allLikes) {
-            postIds.add(like.getPostId());
+            postIds.add(like.getPostId().getPostID());
         }
 
         return postIds.size();
@@ -126,7 +126,7 @@ public class LikeDataService {
         Set<Integer> userIds = new HashSet<>();
 
         for (Like like : allLikes) {
-            userIds.add(like.getUserId());
+            userIds.add(like.getUserId().getUserID());
         }
 
         return userIds.size();
@@ -139,7 +139,7 @@ public class LikeDataService {
         int highestCount = 0;
 
         for (Like like : allLikes) {
-            Integer postId = like.getPostId();
+            Integer postId = like.getPostId().getPostID();
             int newCount = countByPost.getOrDefault(postId, 0) + 1;
             countByPost.put(postId, newCount);
 
@@ -243,7 +243,7 @@ public class LikeDataService {
     private List<Integer> getPostIds(List<Like> likes) {
         List<Integer> postIds = new ArrayList<>();
         for (Like like : likes) {
-            postIds.add(like.getPostId());
+            postIds.add(like.getPostId().getPostID());
         }
         return postIds;
     }
@@ -251,7 +251,7 @@ public class LikeDataService {
     private List<Integer> getUserIds(List<Like> likes) {
         List<Integer> userIds = new ArrayList<>();
         for (Like like : likes) {
-            userIds.add(like.getUserId());
+            userIds.add(like.getUserId().getUserID());
         }
         return userIds;
     }
