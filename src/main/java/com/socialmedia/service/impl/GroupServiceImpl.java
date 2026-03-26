@@ -1,102 +1,74 @@
-package com.socialmedia.service.impl;
+package com.socialmedia.service;
 
 import com.socialmedia.dto.GroupControllerDTO;
+import com.socialmedia.dto.GroupResponseDTO;
 import com.socialmedia.entity.Groups;
-import com.socialmedia.service.GroupService;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowMapper;
-import org.springframework.jdbc.support.GeneratedKeyHolder;
-import org.springframework.jdbc.support.KeyHolder;
+import com.socialmedia.repository.GroupRepository;
 import org.springframework.stereotype.Service;
 
-import java.sql.PreparedStatement;
-import java.sql.Statement;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class GroupServiceImpl implements GroupService {
 
-    private static final String SELECT_ALL_SQL = "SELECT `groupID`, `groupName`, `adminID` FROM `Groups` ORDER BY `groupID`";
-    private static final String SELECT_BY_ID_SQL = "SELECT `groupID`, `groupName`, `adminID` FROM `Groups` WHERE `groupID` = ?";
-    private static final String INSERT_SQL = "INSERT INTO `Groups` (`groupName`, `adminID`) VALUES (?, ?)";
-    private static final String UPDATE_SQL = "UPDATE `Groups` SET `groupName` = ?, `adminID` = ? WHERE `groupID` = ?";
-    private static final String DELETE_SQL = "DELETE FROM `Groups` WHERE `groupID` = ?";
-    private static final String SELECT_LATEST_MATCH_SQL = "SELECT `groupID`, `groupName`, `adminID` FROM `Groups` WHERE `groupName` <=> ? AND `adminID` <=> ? ORDER BY `groupID` DESC LIMIT 1";
+    private final GroupRepository groupRepository;
 
-    private final JdbcTemplate jdbcTemplate;
+    public GroupServiceImpl(GroupRepository groupRepository) {
+        this.groupRepository = groupRepository;
+    }
 
-    private final RowMapper<Groups> groupRowMapper = (rs, rowNum) -> {
+    @Override
+    public GroupResponseDTO createGroup(GroupControllerDTO dto) {
         Groups group = new Groups();
-        group.setGroupID(rs.getInt("groupID"));
-        group.setGroupName(rs.getString("groupName"));
+        group.setGroupName(dto.getGroupName());
+        group.setAdminID(dto.getAdminID());
 
-        int adminId = rs.getInt("adminID");
-        group.setAdminID(rs.wasNull() ? null : adminId);
-        return group;
-    };
-
-    public GroupServiceImpl(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
+        Groups saved = groupRepository.save(group);
+        return mapToDTO(saved);
     }
 
     @Override
-    public List<Groups> getAllGroups() {
-        return jdbcTemplate.query(SELECT_ALL_SQL, groupRowMapper);
+    public List<GroupResponseDTO> getAllGroups() {
+        return groupRepository.findAll()
+                .stream()
+                .map(this::mapToDTO)
+                .collect(Collectors.toList());
     }
 
     @Override
-    public Groups getGroupById(Integer id) {
-        List<Groups> groups = jdbcTemplate.query(SELECT_BY_ID_SQL, groupRowMapper, id);
-        if (groups.isEmpty()) {
-            throw new RuntimeException("Group not found with id: " + id);
-        }
-        return groups.get(0);
+    public GroupResponseDTO getGroupById(Integer id) {
+        Groups group = groupRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Group not found"));
+
+        return mapToDTO(group);
     }
 
     @Override
-    public Groups createGroup(GroupControllerDTO dto) {
-        KeyHolder keyHolder = new GeneratedKeyHolder();
-        int insertedRows = jdbcTemplate.update(connection -> {
-            PreparedStatement statement = connection.prepareStatement(INSERT_SQL, Statement.RETURN_GENERATED_KEYS);
-            statement.setString(1, dto.getGroupName());
-            if (dto.getAdminID() != null) {
-                statement.setInt(2, dto.getAdminID());
-            } else {
-                statement.setNull(2, java.sql.Types.INTEGER);
-            }
-            return statement;
-        }, keyHolder);
+    public GroupResponseDTO updateGroup(Integer id, GroupControllerDTO dto) {
+        Groups group = groupRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Group not found"));
 
-        if (insertedRows == 0) {
-            throw new RuntimeException("Unable to create group.");
-        }
+        group.setGroupName(dto.getGroupName());
+        group.setAdminID(dto.getAdminID());
 
-        Number generatedId = keyHolder.getKey();
-        if (generatedId != null) {
-            return getGroupById(generatedId.intValue());
-        }
-
-        List<Groups> groups = jdbcTemplate.query(SELECT_LATEST_MATCH_SQL, groupRowMapper, dto.getGroupName(), dto.getAdminID());
-        if (groups.isEmpty()) {
-            throw new RuntimeException("Group created, but the new record could not be loaded.");
-        }
-        return groups.get(0);
-    }
-
-    @Override
-    public Groups updateGroup(Integer id, GroupControllerDTO dto) {
-        int updatedRows = jdbcTemplate.update(UPDATE_SQL, dto.getGroupName(), dto.getAdminID(), id);
-        if (updatedRows == 0) {
-            throw new RuntimeException("Group not found with id: " + id);
-        }
-        return getGroupById(id);
+        Groups updated = groupRepository.save(group);
+        return mapToDTO(updated);
     }
 
     @Override
     public void deleteGroup(Integer id) {
-        int deletedRows = jdbcTemplate.update(DELETE_SQL, id);
-        if (deletedRows == 0) {
-            throw new RuntimeException("Group not found with id: " + id);
+        if (!groupRepository.existsById(id)) {
+            throw new RuntimeException("Group not found");
         }
+        groupRepository.deleteById(id);
+    }
+
+    private GroupResponseDTO mapToDTO(Groups group) {
+        return new GroupResponseDTO(
+                group.getGroupID(),
+                group.getGroupName(),
+                group.getAdminID()
+        );
     }
 }
