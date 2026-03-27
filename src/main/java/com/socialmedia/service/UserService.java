@@ -1,59 +1,22 @@
 package com.socialmedia.service;
 
+import com.socialmedia.dto.UpdateProfileRequest;
+import com.socialmedia.dto.UserRequestDTO;
+import com.socialmedia.dto.UserResponseDTO;
 import com.socialmedia.entity.User;
-import com.socialmedia.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
-@Service
-public class UserService {
+public interface UserService {
+    User getUserById(Integer userID);
 
-    @Autowired
-    private UserRepository userRepository;
+    List<User> searchUsers(String username);
 
-    public User getUserById(Integer userID) {
+    String updateProfile(Integer userID, UpdateProfileRequest request);
 
-        Optional<User> user = userRepository.findById(userID);
-        return user.orElse(null);
-    }
-    public List<User> searchUsers(String username) {
+    List<User> getAllUsers();
 
-        return userRepository.findByUsernameContainingIgnoreCase(username);
-    }
+    UserResponseDTO registerUser(UserRequestDTO requestDTO);
 
-    public User updateUser(Integer userID, User updatedUser) {
-
-        Optional<User> optionalUser = userRepository.findById(userID);
-
-        if (optionalUser.isPresent()) {
-
-            User user = optionalUser.get();
-
-
-            if (updatedUser.getUsername() != null) {
-                user.setUsername(updatedUser.getUsername());
-            }
-
-            if (updatedUser.getEmail() != null) {
-                user.setEmail(updatedUser.getEmail());
-            }
-
-            if (updatedUser.getPassword() != null) {
-                user.setPassword(updatedUser.getPassword());
-            }
-
-            if (updatedUser.getProfilePicture() != null) {
-                user.setProfilePicture(updatedUser.getProfilePicture());
-            }
-
-            return userRepository.save(user);
-        }
-
-        return null;
-    }
-
-
+    UserResponseDTO getUserById2(Integer userId);
 }
