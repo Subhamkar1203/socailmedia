@@ -1,51 +1,85 @@
-package com.socialmedia.service.impl;
+package com.socialmedia.controller;
 
-import com.socialmedia.dto.UpdateProfileRequest;
-import com.socialmedia.entity.User;
-import com.socialmedia.repository.UserRepository;
-import com.socialmedia.service.UserService;
+import com.socialmedia.dto.FriendResponseDTO;
+import com.socialmedia.service.FriendService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
-@Service
-public class UserServiceImpl implements UserService {
+@RestController
+@RequestMapping("/api/friends")
+public class FriendController {
 
     @Autowired
-    private UserRepository userRepository;
+    private FriendService friendService;
 
-    @Override
-    public User getUserById(Integer userID) {
-        Optional<User> user = userRepository.findById(userID);
-        return user.orElse(null);
-    }
-
-    @Override
-    public List<User> searchUsers(String username) {
-        return userRepository
-                .findByUsernameContainingIgnoreCase(username);
-    }
-
-    @Override
-    public String updateProfile(Integer userID, UpdateProfileRequest request) {
-        Optional<User> optionalUser = userRepository.findById(userID);
-
-        if (optionalUser.isEmpty()) {
-            return "User not found!";
+    @GetMapping("/{userID}")
+    public ResponseEntity<?> getFriends(@PathVariable Integer userID) {
+        try {
+            List<FriendResponseDTO> friends = friendService.getFriends(userID);
+            return ResponseEntity.ok(friends);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
-
-        User user = optionalUser.get();
-        user.setUsername(request.getUsername());
-        user.setProfilePicture(request.getProfilePicture());
-        userRepository.save(user);
-
-        return "Profile updated successfully!";
     }
 
-    @Override
-    public List<User> getAllUsers() {
-        return userRepository.findAll();
+    @PostMapping("/request/{userId}")
+    public ResponseEntity<?> sendRequest(
+            @PathVariable Integer userId,
+            @RequestParam Integer senderID) {
+        try {
+            FriendResponseDTO response = friendService.sendRequest(senderID, userId);
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @PostMapping("/accept/{friendRequestId}")
+    public ResponseEntity<?> acceptRequest(
+            @PathVariable Integer friendRequestId,
+            @RequestParam Integer currentUserID) {
+        try {
+            FriendResponseDTO response = friendService.acceptRequest(friendRequestId, currentUserID);
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @PostMapping("/reject/{friendRequestId}")
+    public ResponseEntity<?> rejectRequest(
+            @PathVariable Integer friendRequestId,
+            @RequestParam Integer currentUserID) {
+        try {
+            String message = friendService.rejectRequest(friendRequestId, currentUserID);
+            return ResponseEntity.ok(message);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @PostMapping("/unfriend/{userId}")
+    public ResponseEntity<?> unfriend(
+            @PathVariable Integer userId,
+            @RequestParam Integer currentUserID) {
+        try {
+            String message = friendService.unfriend(currentUserID, userId);
+            return ResponseEntity.ok(message);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @GetMapping("/requests")
+    public ResponseEntity<?> getPendingRequests(@RequestParam Integer userID) {
+        try {
+            List<FriendResponseDTO> requests = friendService.getPendingRequests(userID);
+            return ResponseEntity.ok(requests);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 }

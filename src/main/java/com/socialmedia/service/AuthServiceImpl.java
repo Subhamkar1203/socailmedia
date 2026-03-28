@@ -1,4 +1,4 @@
-package com.socialmedia.service.impl;
+package com.socialmedia.service;
 
 import com.socialmedia.dto.LoginRequest;
 import com.socialmedia.dto.RegisterRequest;
