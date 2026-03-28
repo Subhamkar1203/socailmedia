@@ -14,8 +14,6 @@ import java.time.LocalDateTime;
 public class Comments {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @EqualsAndHashCode.Include
     @Column(name = "commentID")
     private Integer commentId;
 

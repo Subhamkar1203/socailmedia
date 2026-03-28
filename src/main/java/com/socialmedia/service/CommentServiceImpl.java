@@ -2,6 +2,7 @@ package com.socialmedia.service;
 
 import com.socialmedia.dto.CommentRequestDTO;
 import com.socialmedia.dto.CommentResponseDTO;
+import com.socialmedia.service.CommentService;
 import com.socialmedia.entity.Comments;
 import com.socialmedia.entity.Posts;
 import com.socialmedia.entity.User;
@@ -28,32 +29,38 @@ public class CommentServiceImpl implements CommentService {
     @Override
     @Transactional
     public CommentResponseDTO addComment(CommentRequestDTO requestDTO) {
-        log.info("Adding comment by userId={} on postId={}", requestDTO.getUserId(), requestDTO.getPostId());
+
         Posts post = postsRepository.findById(requestDTO.getPostId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Post not found with id: " + requestDTO.getPostId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Post not found"));
+
         User user = userRepository.findById(requestDTO.getUserId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "User not found with id: " + requestDTO.getUserId()));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        Integer newId = commentRepository.findMaxCommentId() + 1;
+
         Comments comment = new Comments();
+        comment.setCommentId(newId);
         comment.setPost(post);
         comment.setUser(user);
         comment.setCommentText(requestDTO.getCommentText());
         comment.setTimestamp(LocalDateTime.now());
+
         return toDTO(commentRepository.save(comment));
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<CommentResponseDTO> getCommentsByPost(Integer postId) {
-        return commentRepository.findByPost_PostId(postId)
-                .stream().map(this::toDTO).toList();
+        return commentRepository.findByPostIdWithUser(postId)
+                .stream()
+                .map(this::toDTO)
+                .toList();
     }
 
     private CommentResponseDTO toDTO(Comments c) {
         return CommentResponseDTO.builder()
                 .commentId(c.getCommentId())
-                .postId(c.getPost().getPostId())
+                .postId(c.getPost().getPostID())
                 .userId(c.getUser().getUserID())
                 .username(c.getUser().getUsername())
                 .commentText(c.getCommentText())

@@ -7,9 +7,9 @@ import java.time.LocalDateTime;
 @Data
 @Builder
 public class PostsResponseDTO {
-    private Integer postId;
-    private Integer userId;
-    private String username;
+    private Integer postID;
     private String content;
     private LocalDateTime timestamp;
+    private Integer userID;
+    private String username;
 }
