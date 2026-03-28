@@ -12,23 +12,22 @@ import java.util.List;
 public class User {
 
     @Id
-    @Column(name = "userID", columnDefinition = "INT")
+    @Column(name = "userID")
     private Integer userID;
 
-    @Column(name = "username", nullable = false, columnDefinition = "VARCHAR(255)")
+    @Column(nullable = false, unique = true)
     private String username;
 
-    @Column(name = "email", nullable = false, columnDefinition = "VARCHAR(255)")
+    @Column(nullable = false, unique = true)
     private String email;
 
-    @Column(name = "password", nullable = false, columnDefinition = "VARCHAR(255)")
+    @JsonIgnore
+    @Column(nullable = false)
     private String password;
 
     @Lob
-    @Column(name = "profile_picture", columnDefinition = "BLOB")
+    @Column(name = "profile_picture",columnDefinition = "BLOB")
     private byte[] profilePicture;
-
-
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
@@ -65,6 +64,4 @@ public class User {
     @OneToMany(mappedBy = "admin", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<Groups> adminGroups;
-
-
 }

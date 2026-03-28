@@ -1,14 +1,15 @@
 package com.socialmedia.service.impl;
 
 import com.socialmedia.dto.UpdateProfileRequest;
+import com.socialmedia.dto.UserResponseDTO;
 import com.socialmedia.entity.User;
 import com.socialmedia.repository.UserRepository;
 import com.socialmedia.service.UserService;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -16,36 +17,49 @@ public class UserServiceImpl implements UserService {
     @Autowired
     private UserRepository userRepository;
 
-    @Override
-    public User getUserById(Integer userID) {
-        Optional<User> user = userRepository.findById(userID);
-        return user.orElse(null);
+    private UserResponseDTO mapToDTO(User user) {
+        return UserResponseDTO.builder()
+                .userId(user.getUserID())
+                .username(user.getUsername())
+                .email(user.getEmail())
+                .build();
     }
 
     @Override
-    public List<User> searchUsers(String username) {
-        return userRepository
-                .findByUsernameContainingIgnoreCase(username);
+    public UserResponseDTO getUserById(Integer userID) {
+        return userRepository.findById(userID)
+                .map(this::mapToDTO)
+                .orElse(null);
+    }
+
+    @Override
+    public List<UserResponseDTO> getAllUsers() {
+        return userRepository.findAll()
+                .stream()
+                .map(this::mapToDTO)
+                .toList();
+    }
+
+    // ✅ EXACT search only
+    @Override
+    public List<UserResponseDTO> searchUsers(String username) {
+        return userRepository.findByUsernameIgnoreCase(username)
+                .map(user -> List.of(mapToDTO(user)))
+                .orElse(List.of());
     }
 
     @Override
     public String updateProfile(Integer userID, UpdateProfileRequest request) {
-        Optional<User> optionalUser = userRepository.findById(userID);
+        User user = userRepository.findById(userID).orElse(null);
 
-        if (optionalUser.isEmpty()) {
+        if (user == null) {
             return "User not found!";
         }
 
-        User user = optionalUser.get();
         user.setUsername(request.getUsername());
         user.setProfilePicture(request.getProfilePicture());
         userRepository.save(user);
 
         return "Profile updated successfully!";
-    }
-
-    @Override
-    public List<User> getAllUsers() {
-        return userRepository.findAll();
     }
 }

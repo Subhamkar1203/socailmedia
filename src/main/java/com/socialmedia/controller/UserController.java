@@ -1,7 +1,7 @@
 package com.socialmedia.controller;
 
 import com.socialmedia.dto.UpdateProfileRequest;
-import com.socialmedia.entity.User;
+import com.socialmedia.dto.UserResponseDTO;
 import com.socialmedia.service.UserService;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,17 +13,19 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
+
     @Autowired
     private UserService userService;
+
     @GetMapping
-    public ResponseEntity<List<User>> getAllUsers() {
+    public ResponseEntity<List<UserResponseDTO>> getAllUsers() {
         return ResponseEntity.ok(userService.getAllUsers());
     }
 
     @GetMapping("/{userID}")
-    public ResponseEntity<User> getUserById(@PathVariable Integer userID) {
+    public ResponseEntity<UserResponseDTO> getUserById(@PathVariable Integer userID) {
 
-        User user = userService.getUserById(userID);
+        UserResponseDTO user = userService.getUserById(userID);
 
         if (user != null) {
             return ResponseEntity.ok(user);
@@ -33,12 +35,11 @@ public class UserController {
     }
 
     @GetMapping("/search/{username}")
-    public ResponseEntity<List<User>> searchUsers(@PathVariable String username) {
+    public ResponseEntity<List<UserResponseDTO>> searchUsers(@PathVariable String username) {
 
-        List<User> users = userService.searchUsers(username);
+        List<UserResponseDTO> users = userService.searchUsers(username);
         return ResponseEntity.ok(users);
     }
-
 
     @PutMapping("/{userID}")
     public ResponseEntity<String> updateUser(
@@ -48,7 +49,4 @@ public class UserController {
         String response = userService.updateProfile(userID, request);
         return ResponseEntity.ok(response);
     }
-
-
 }
-
