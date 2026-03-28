@@ -19,7 +19,6 @@ public class LikeDashboardController {
     public LikeDashboardController(LikeService likeService) {
         this.likeService = likeService;
     }
-
     @GetMapping("/likes")
     public String likesDashboard(
             @RequestParam(required = false) Integer userId,

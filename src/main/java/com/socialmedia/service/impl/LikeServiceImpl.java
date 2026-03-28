@@ -1,144 +1,174 @@
 package com.socialmedia.service.impl;
-import com.socialmedia.dto.LikeDashboardDTO;
-import com.socialmedia.dto.LikeFilterResultDTO;
-import com.socialmedia.dto.LikeRequestDTO;
-import com.socialmedia.dto.LikeResponseDTO;
-import com.socialmedia.dto.PostLikeSummaryDTO;
-import com.socialmedia.dto.UserLikeSummaryDTO;
+
+import com.socialmedia.dto.*;
 import com.socialmedia.entity.Like;
+import com.socialmedia.entity.Posts;
+import com.socialmedia.entity.User;
 import com.socialmedia.exception.LikeAlreadyExistsException;
 import com.socialmedia.exception.LikeNotFoundException;
 import com.socialmedia.repository.LikeRepository;
+import com.socialmedia.repository.PostsRepository;
+import com.socialmedia.repository.UserRepository;
 import com.socialmedia.service.LikeService;
+
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+
 @Service
 public class LikeServiceImpl implements LikeService {
+
     private final LikeRepository likeRepository;
-    private final LikeDataService likeDataService;
-    public LikeServiceImpl(LikeRepository likeRepository, LikeDataService likeDataService) {
+    private final UserRepository userRepository;
+    private final PostsRepository postsRepository;
+
+    public LikeServiceImpl(LikeRepository likeRepository,
+                           UserRepository userRepository,
+                           PostsRepository postsRepository) {
         this.likeRepository = likeRepository;
-        this.likeDataService = likeDataService;
+        this.userRepository = userRepository;
+        this.postsRepository = postsRepository;
     }
+
     @Override
     public LikeResponseDTO likePost(LikeRequestDTO request) {
-        if (likeRepository.existsByUserIdAndPostId(request.getUserId(), request.getPostId())) {
-            throw new LikeAlreadyExistsException("User " + request.getUserId() + " has already liked post " + request.getPostId());
+
+        if (likeRepository.existsByUserUserIDAndPostPostID(
+                request.getUserId(), request.getPostId())) {
+            throw new LikeAlreadyExistsException("Already liked");
         }
 
+        User user = userRepository.findById(request.getUserId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Posts post = postsRepository.findById(request.getPostId())
+                .orElseThrow(() -> new RuntimeException("Post not found"));
+
+        Integer maxId = likeRepository.findMaxLikeId();
+        Integer newId = (maxId == null) ? 10001 : maxId + 1;
+
         Like like = new Like();
-        like.setUserId(request.getUserId());
-        like.setPostId(request.getPostId());
-        Like savedLike = likeRepository.save(like);
-        LikeResponseDTO response = new LikeResponseDTO();
-        response.setLikeId(savedLike.getLikeId());
-        response.setUserId(savedLike.getUserId());
-        response.setPostId(savedLike.getPostId());
-        response.setCreatedAt(savedLike.getCreatedAt());
-        response.setLiked(true);
-        response.setLikeCount(likeRepository.countByPostId(request.getPostId()));
-        response.setMessage("Post liked successfully");
-        return response;
+        like.setLikeId(newId);
+        like.setUser(user);
+        like.setPost(post);
+
+        Like saved = likeRepository.save(like);
+
+        LikeResponseDTO res = new LikeResponseDTO();
+        res.setLikeId(saved.getLikeId());
+        res.setUserId(user.getUserID());
+        res.setUsername(user.getUsername());
+        res.setPostId(post.getPostID());
+        res.setCreatedAt(saved.getCreatedAt());
+        res.setLiked(true);
+        res.setLikeCount(likeRepository.countByPostPostID(post.getPostID()));
+        res.setMessage("Liked");
+
+        return res;
     }
+
     @Override
-    @Transactional
     public LikeResponseDTO unlikePost(Integer userId, Integer postId) {
-        if (!likeRepository.existsByUserIdAndPostId(userId, postId)) {
-            throw new LikeNotFoundException("Like not found for userId " + userId + " and postId " + postId);
+
+        if (!likeRepository.existsByUserUserIDAndPostPostID(userId, postId)) {
+            throw new LikeNotFoundException("Like not found");
         }
 
         likeRepository.deleteByUserIdAndPostId(userId, postId);
-        LikeResponseDTO response = new LikeResponseDTO();
-        response.setUserId(userId);
-        response.setPostId(postId);
-        response.setLiked(false);
-        response.setLikeCount(likeRepository.countByPostId(postId));
-        response.setMessage("Post unliked successfully");
-        return response;
+
+        LikeResponseDTO res = new LikeResponseDTO();
+        res.setUserId(userId);
+        res.setPostId(postId);
+        res.setLiked(false);
+        res.setLikeCount(likeRepository.countByPostPostID(postId));
+        res.setMessage("Unliked");
+
+        return res;
     }
+
     @Override
-    @Transactional
     public LikeResponseDTO toggleLike(Integer userId, Integer postId) {
-        if (likeRepository.existsByUserIdAndPostId(userId, postId)) {
-            likeRepository.deleteByUserIdAndPostId(userId, postId);
-            LikeResponseDTO response = new LikeResponseDTO();
-            response.setUserId(userId);
-            response.setPostId(postId);
-            response.setLiked(false);
-            response.setLikeCount(likeRepository.countByPostId(postId));
-            response.setMessage("Post unliked");
-            return response;
+
+        if (likeRepository.existsByUserUserIDAndPostPostID(userId, postId)) {
+            return unlikePost(userId, postId);
         }
-        Like like = new Like();
-        like.setUserId(userId);
-        like.setPostId(postId);
 
-        Like savedLike = likeRepository.save(like);
+        LikeRequestDTO req = new LikeRequestDTO();
+        req.setUserId(userId);
+        req.setPostId(postId);
 
-        LikeResponseDTO response = new LikeResponseDTO();
-        response.setLikeId(savedLike.getLikeId());
-        response.setUserId(savedLike.getUserId());
-        response.setPostId(savedLike.getPostId());
-        response.setCreatedAt(savedLike.getCreatedAt());
-        response.setLiked(true);
-        response.setLikeCount(likeRepository.countByPostId(postId));
-        response.setMessage("Post liked");
-        return response;
+        return likePost(req);
     }
 
     @Override
     public LikeResponseDTO getLikeCount(Integer postId) {
-        LikeResponseDTO response = new LikeResponseDTO();
-        response.setPostId(postId);
-        response.setLikeCount(likeRepository.countByPostId(postId));
-        response.setMessage("Like count fetched successfully");
-        return response;
+
+        LikeResponseDTO res = new LikeResponseDTO();
+        res.setPostId(postId);
+        res.setLikeCount(likeRepository.countByPostPostID(postId));
+        res.setMessage("Count fetched");
+
+        return res;
     }
 
     @Override
     public LikeResponseDTO checkLike(Integer userId, Integer postId) {
-        boolean liked = likeRepository.existsByUserIdAndPostId(userId, postId);
 
-        LikeResponseDTO response = new LikeResponseDTO();
-        response.setUserId(userId);
-        response.setPostId(postId);
-        response.setLiked(liked);
-        response.setLikeCount(likeRepository.countByPostId(postId));
-        if (liked) {
-            response.setMessage("User has liked this post");
+        LikeResponseDTO res = new LikeResponseDTO();
+
+        Optional<Like> optionalLike =
+                likeRepository.findByUserUserIDAndPostPostID(userId, postId);
+
+        long count = likeRepository.countByPostPostID(postId);
+
+        if (optionalLike.isPresent()) {
+            Like like = optionalLike.get();
+
+            res.setLikeId(like.getLikeId());
+            res.setUserId(userId);
+            res.setUsername(like.getUser().getUsername());
+            res.setPostId(postId);
+            res.setCreatedAt(like.getCreatedAt());
+            res.setLiked(true);
+            res.setLikeCount(count);
+            res.setMessage("Liked");
+
         } else {
-            response.setMessage("User has not liked this post");
+            res.setUserId(userId);
+            res.setPostId(postId);
+            res.setLiked(false);
+            res.setLikeCount(count);
+            res.setMessage("Not liked");
         }
-        return response;
+
+        return res;
     }
 
     @Override
     public List<Integer> getUsersWhoLikedPost(Integer postId) {
-        List<Like> likes = likeRepository.findByPostId(postId);
-        List<Integer> userIds = new ArrayList<>();
 
-        for (Like like : likes) {
-            userIds.add(like.getUserId());
+        List<Like> likes = likeRepository.findByPostPostID(postId);
+        List<Integer> list = new ArrayList<>();
+
+        for (Like l : likes) {
+            list.add(l.getUser().getUserID());
         }
 
-        return userIds;
+        return list;
     }
 
     @Override
     public List<Integer> getPostsLikedByUser(Integer userId) {
-        List<Like> likes = likeRepository.findByUserId(userId);
-        List<Integer> postIds = new ArrayList<>();
 
-        for (Like like : likes) {
-            postIds.add(like.getPostId());
+        List<Like> likes = likeRepository.findByUserUserID(userId);
+        List<Integer> list = new ArrayList<>();
+
+        for (Like l : likes) {
+            list.add(l.getPost().getPostID());
         }
 
-        return postIds;
+        return list;
     }
 
     @Override
@@ -148,60 +178,87 @@ public class LikeServiceImpl implements LikeService {
 
     @Override
     public Like getLikeById(Integer likeId) {
-        Optional<Like> like = likeRepository.findById(likeId);
-        if (like.isEmpty()) {
-            throw new LikeNotFoundException("Like not found with id: " + likeId);
-        }
-        return like.get();
+        return likeRepository.findById(likeId)
+                .orElseThrow(() -> new LikeNotFoundException("Like not found"));
     }
 
     @Override
     public void deleteLikeById(Integer likeId) {
+
         if (!likeRepository.existsById(likeId)) {
-            throw new LikeNotFoundException("Like not found with id: " + likeId);
+            throw new LikeNotFoundException("Like not found");
         }
 
         likeRepository.deleteById(likeId);
     }
 
     @Override
-    public LikeDashboardDTO getDashboardData() {
-        return likeDataService.getDashboardData();
-    }
-
-    @Override
-    public List<UserLikeSummaryDTO> getUserWiseLikes() {
-        return likeDataService.getUserWiseLikes();
-    }
-
-    @Override
-    public List<PostLikeSummaryDTO> getPostWiseLikes() {
-        return likeDataService.getPostWiseLikes();
-    }
-
-    @Override
     public long getTotalLikes() {
-        return likeDataService.getTotalLikes();
+        return likeRepository.count();
     }
 
     @Override
     public long getTotalPostsLiked() {
-        return likeDataService.getTotalPostsLiked();
+        return likeRepository.countDistinctPostIds();
     }
 
     @Override
     public long getTotalUsersWhoLiked() {
-        return likeDataService.getTotalUsersWhoLiked();
+        return likeRepository.countDistinctUserIds();
     }
 
     @Override
     public Integer getMostLikedPostId() {
-        return likeDataService.getMostLikedPostId();
+        List<Integer> list = likeRepository.findMostLikedPostIds();
+        return list.isEmpty() ? null : list.get(0);
     }
 
     @Override
-    public LikeFilterResultDTO filterLikes(Integer userId, Integer postId, LocalDate dateFrom, LocalDate dateTo) {
-        return likeDataService.filterLikes(userId, postId, dateFrom, dateTo);
+    public LikeDashboardDTO getDashboardData() {
+        return new LikeDashboardDTO();
+    }
+
+    @Override
+    public List<UserLikeSummaryDTO> getUserWiseLikes() {
+        return new ArrayList<>();
+    }
+
+    @Override
+    public List<PostLikeSummaryDTO> getPostWiseLikes() {
+        return new ArrayList<>();
+    }
+
+    @Override
+    public LikeFilterResultDTO filterLikes(
+            Integer userId,
+            Integer postId,
+            LocalDate dateFrom,
+            LocalDate dateTo) {
+
+        List<Like> likes = likeRepository.findAll();
+        List<Like> filtered = new ArrayList<>();
+
+        for (Like like : likes) {
+
+            boolean match = true;
+
+            if (userId != null && !like.getUser().getUserID().equals(userId)) {
+                match = false;
+            }
+
+            if (postId != null && !like.getPost().getPostID().equals(postId)) {
+                match = false;
+            }
+
+            if (match) {
+                filtered.add(like);
+            }
+        }
+
+        LikeFilterResultDTO result = new LikeFilterResultDTO();
+        result.setTotal(filtered.size());
+        result.setLikes(filtered);
+
+        return result;
     }
 }
-
