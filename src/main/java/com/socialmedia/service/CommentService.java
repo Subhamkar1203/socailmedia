@@ -8,4 +8,5 @@ import java.util.List;
 public interface CommentService {
     CommentResponseDTO addComment(CommentRequestDTO requestDTO);
     List<CommentResponseDTO> getCommentsByPost(Integer postId);
+    List<CommentResponseDTO> getAllComments();
 }

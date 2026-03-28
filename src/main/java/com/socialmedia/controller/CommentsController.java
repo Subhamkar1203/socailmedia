@@ -23,6 +23,10 @@ public class CommentsController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(commentService.addComment(dto));
     }
+    @GetMapping
+    public ResponseEntity<List<CommentResponseDTO>> getAllComments() {
+        return ResponseEntity.ok(commentService.getAllComments());
+    }
 
     @GetMapping("/{postId}")
     public ResponseEntity<List<CommentResponseDTO>> getByPost(@PathVariable Integer postId) {

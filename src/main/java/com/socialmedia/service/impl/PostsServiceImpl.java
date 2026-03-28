@@ -1,4 +1,4 @@
-package com.socialmedia.service;
+package com.socialmedia.service.impl;
 
 import com.socialmedia.dto.PostsDTO;
 import com.socialmedia.dto.PostsResponseDTO;
@@ -33,13 +33,13 @@ public class PostsServiceImpl implements PostsService {
                 .build();
     }
 
-
     @Override
     public String savePost(PostsDTO postDTO) {
         User user = userRepository.findById(postDTO.getUserID())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        Integer nextId = postsRepository.findMaxPostId() + 1;
+        Integer maxId = postsRepository.findMaxPostId();
+        Integer nextId = (maxId == null) ? 101 : maxId + 1;// ✅ manual ID
 
         Posts post = Posts.builder()
                 .postID(nextId)
@@ -61,7 +61,7 @@ public class PostsServiceImpl implements PostsService {
 
     @Override
     public List<PostsResponseDTO> getAll(Integer userID) {
-        return postsRepository.findByUser_UserID(userID)
+        return postsRepository.findByUser_UserID(userID)   // ✅ NOT "In"
                 .stream()
                 .map(this::toDTO)
                 .collect(Collectors.toList());
