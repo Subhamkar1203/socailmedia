@@ -12,7 +12,6 @@ public class MessageResponseDTO {
     private String messageText;
     private Timestamp timestamp;
 
-    // Constructors
     public MessageResponseDTO() {
     }
 
@@ -28,7 +27,6 @@ public class MessageResponseDTO {
         this.timestamp = timestamp;
     }
 
-    // Getters
     public Integer getMessageID() {
         return messageID;
     }
@@ -57,7 +55,6 @@ public class MessageResponseDTO {
         return timestamp;
     }
 
-    // Setters
     public void setMessageID(Integer messageID) {
         this.messageID = messageID;
     }

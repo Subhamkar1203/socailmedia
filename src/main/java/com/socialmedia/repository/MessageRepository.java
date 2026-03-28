@@ -12,7 +12,6 @@ import java.util.List;
 @Repository
 public interface MessageRepository extends JpaRepository<Message, Integer> {
 
-        // Get all messages between two users (both directions), oldest first
         @Query("SELECT m FROM Message m WHERE " +
                         "(m.sender = :user1 AND m.receiver = :user2) OR " +
                         "(m.sender = :user2 AND m.receiver = :user1) " +

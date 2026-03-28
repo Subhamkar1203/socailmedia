@@ -21,7 +21,6 @@ public class NotificationServiceImpl implements NotificationService {
     @Autowired
     private UserRepository userRepository;
 
-    // ── Helper: Notification entity → DTO ────────────────────────────────────
     private NotificationResponseDTO toDTO(Notification n) {
         return new NotificationResponseDTO(
                 n.getNotificationID(),
@@ -31,7 +30,6 @@ public class NotificationServiceImpl implements NotificationService {
                 n.getTimestamp());
     }
 
-    // ── 1. GET /notifications?userID= ────────────────────────────────────────
     @Override
     public List<NotificationResponseDTO> getNotifications(Integer userID) {
 
@@ -44,7 +42,6 @@ public class NotificationServiceImpl implements NotificationService {
                 .collect(Collectors.toList());
     }
 
-    // ── 2. POST /notifications/{id}/delete?userID= ───────────────────────────
     @Override
     public String deleteNotification(Integer notificationID, Integer userID) {
 

@@ -9,15 +9,14 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/notifications")
+@RequestMapping("/api/notifications")
 public class NotificationController {
 
     @Autowired
     private NotificationService notificationService;
 
-    // ── GET /notifications?userID=1 ───────────────────────────────────────────
-    @GetMapping
-    public ResponseEntity<?> getNotifications(@RequestParam Integer userID) {
+    @GetMapping("/{userID}")
+    public ResponseEntity<?> getNotifications(@PathVariable Integer userID) {
         try {
             List<NotificationResponseDTO> notifications = notificationService.getNotifications(userID);
             return ResponseEntity.ok(notifications);
@@ -26,11 +25,10 @@ public class NotificationController {
         }
     }
 
-    // ── POST /notifications/{id}/delete?userID=1 ─────────────────────────────
-    @PostMapping("/{id}/delete")
+    @PostMapping("/{id}/delete/{userID}")
     public ResponseEntity<?> deleteNotification(
             @PathVariable Integer id,
-            @RequestParam Integer userID) {
+            @PathVariable Integer userID) {
         try {
             String message = notificationService.deleteNotification(id, userID);
             return ResponseEntity.ok(message);

@@ -10,6 +10,5 @@ import java.util.List;
 @Repository
 public interface NotificationRepository extends JpaRepository<Notification, Integer> {
 
-    // Get all notifications for a user, latest first
     List<Notification> findByUserOrderByTimestampDesc(User user);
 }

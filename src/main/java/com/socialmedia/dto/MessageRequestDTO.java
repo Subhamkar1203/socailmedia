@@ -6,7 +6,7 @@ public class MessageRequestDTO {
     private Integer receiverID;
     private String messageText;
 
-    // Constructors
+    
     public MessageRequestDTO() {
     }
 
@@ -16,7 +16,7 @@ public class MessageRequestDTO {
         this.messageText = messageText;
     }
 
-    // Getters
+    
     public Integer getSenderID() {
         return senderID;
     }
@@ -29,7 +29,6 @@ public class MessageRequestDTO {
         return messageText;
     }
 
-    // Setters
     public void setSenderID(Integer senderID) {
         this.senderID = senderID;
     }

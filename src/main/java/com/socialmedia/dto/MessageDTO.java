@@ -22,6 +22,5 @@ public class MessageDTO {
 
     private LocalDateTime createdAt;
 
-    // optional (useful for UI later)
     private boolean isMine;
 }
