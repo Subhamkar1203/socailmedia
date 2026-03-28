@@ -15,7 +15,7 @@ import java.util.List;
 public class UserController {
     @Autowired
     private UserService userService;
-     @GetMapping
+    @GetMapping
     public ResponseEntity<List<User>> getAllUsers() {
         return ResponseEntity.ok(userService.getAllUsers());
     }
@@ -41,13 +41,13 @@ public class UserController {
 
 
     @PutMapping("/{userID}")
-public ResponseEntity<String> updateUser(
-        @PathVariable Integer userID,
-        @RequestBody UpdateProfileRequest request) {
+    public ResponseEntity<String> updateUser(
+            @PathVariable Integer userID,
+            @RequestBody UpdateProfileRequest request) {
 
-    String response = userService.updateProfile(userID, request);
-    return ResponseEntity.ok(response);
-}
+        String response = userService.updateProfile(userID, request);
+        return ResponseEntity.ok(response);
+    }
 
 
 }
