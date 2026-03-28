@@ -15,7 +15,6 @@ public class CommentsViewController {
 
     private final CommentService commentService;
 
-    // Handle add comment form submission, redirect back to post
     @PostMapping("/add")
     public String addComment(@Valid @ModelAttribute CommentRequestDTO dto,
                              BindingResult result) {
