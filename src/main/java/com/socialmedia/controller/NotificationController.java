@@ -25,7 +25,7 @@ public class NotificationController {
         }
     }
 
-    @PostMapping("/{id}/delete/{userID}")
+    @DeleteMapping("/{id}/delete/{userID}")
     public ResponseEntity<?> deleteNotification(
             @PathVariable Integer id,
             @PathVariable Integer userID) {

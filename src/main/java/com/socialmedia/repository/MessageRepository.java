@@ -27,4 +27,7 @@ public interface MessageRepository extends JpaRepository<Message, Integer> {
                         WHERE m.receiver.userID = :userId
                         """)
         List<Message> findMessagesForUser(@Param("userId") Integer userId);
+
+        @Query("SELECT MAX(m.messageID) FROM Message m")
+        Integer findMaxMessageId();
 }

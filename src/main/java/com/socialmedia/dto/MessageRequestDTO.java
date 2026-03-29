@@ -1,43 +1,12 @@
 package com.socialmedia.dto;
 
+import lombok.Data;
+
+@Data
 public class MessageRequestDTO {
 
-    private Integer senderID;
-    private Integer receiverID;
-    private String messageText;
+    private Integer senderId;
+    private Integer receiverId;
+    private String content;
 
-    
-    public MessageRequestDTO() {
-    }
-
-    public MessageRequestDTO(Integer senderID, Integer receiverID, String messageText) {
-        this.senderID = senderID;
-        this.receiverID = receiverID;
-        this.messageText = messageText;
-    }
-
-    
-    public Integer getSenderID() {
-        return senderID;
-    }
-
-    public Integer getReceiverID() {
-        return receiverID;
-    }
-
-    public String getMessageText() {
-        return messageText;
-    }
-
-    public void setSenderID(Integer senderID) {
-        this.senderID = senderID;
-    }
-
-    public void setReceiverID(Integer receiverID) {
-        this.receiverID = receiverID;
-    }
-
-    public void setMessageText(String messageText) {
-        this.messageText = messageText;
-    }
 }

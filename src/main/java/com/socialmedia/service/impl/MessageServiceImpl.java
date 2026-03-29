@@ -8,6 +8,7 @@ import com.socialmedia.exception.*;
 import com.socialmedia.repository.MessageRepository;
 import com.socialmedia.repository.UserRepository;
 import com.socialmedia.service.MessageService;
+import com.socialmedia.service.NotificationService;
 
 import org.springframework.stereotype.Service;
 
@@ -23,13 +24,15 @@ public class MessageServiceImpl implements MessageService {
 
     private final MessageRepository messageRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     public MessageServiceImpl(MessageRepository messageRepository,
-                              UserRepository userRepository) {
+            UserRepository userRepository,
+            NotificationService notificationService) {
         this.messageRepository = messageRepository;
         this.userRepository = userRepository;
+        this.notificationService = notificationService;
     }
-
 
     private MessageDTO toDTO(Message m, Integer currentUserId) {
         return MessageDTO.builder()
@@ -48,44 +51,46 @@ public class MessageServiceImpl implements MessageService {
                 .build();
     }
 
-
     @Override
     public MessageDTO sendMessage(MessageRequestDTO request) {
 
-        if (request.getSenderID().equals(request.getReceiverID())) {
+        if (request.getSenderId().equals(request.getReceiverId())) {
             throw new SelfMessageException();
         }
 
-        if (request.getMessageText() == null ||
-                request.getMessageText().trim().isEmpty()) {
+        if (request.getContent() == null ||
+                request.getContent().trim().isEmpty()) {
             throw new EmptyMessageException();
         }
 
-        if (request.getMessageText().trim().length() > MAX_MESSAGE_LENGTH) {
+        if (request.getContent().trim().length() > MAX_MESSAGE_LENGTH) {
             throw new MessageTooLongException(MAX_MESSAGE_LENGTH);
         }
 
-        User sender = userRepository.findById(request.getSenderID())
-                .orElseThrow(() -> new UserNotFoundException(request.getSenderID()));
+        User sender = userRepository.findById(request.getSenderId())
+                .orElseThrow(() -> new UserNotFoundException(request.getSenderId()));
 
-        User receiver = userRepository.findById(request.getReceiverID())
-                .orElseThrow(() -> new UserNotFoundException(request.getReceiverID()));
+        User receiver = userRepository.findById(request.getReceiverId())
+                .orElseThrow(() -> new UserNotFoundException(request.getReceiverId()));
 
-
-        int generatedID = (int) (Instant.now().toEpochMilli() % Integer.MAX_VALUE);
+        Integer maxId = messageRepository.findMaxMessageId();
+        int generatedID = (maxId == null) ? 1000001 : maxId + 1;
 
         Message message = new Message();
         message.setMessageID(generatedID);
         message.setSender(sender);
         message.setReceiver(receiver);
-        message.setMessageText(request.getMessageText().trim());
+        message.setMessageText(request.getContent().trim());
         message.setTimestamp(Timestamp.from(Instant.now()));
 
         Message saved = messageRepository.save(message);
 
-        return toDTO(saved, request.getSenderID());
-    }
+        notificationService.createNotification(
+                receiver.getUserID(),
+                "A new notification from " + sender.getUsername());
 
+        return toDTO(saved, request.getSenderId());
+    }
 
     @Override
     public List<MessageDTO> getConversation(Integer user1ID, Integer user2ID) {
@@ -105,7 +110,6 @@ public class MessageServiceImpl implements MessageService {
                 .map(m -> toDTO(m, user1ID))
                 .collect(Collectors.toList());
     }
-
 
     @Override
     public List<MessageDTO> getMessagesForUser(Integer userId) {
