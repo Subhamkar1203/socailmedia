@@ -25,22 +25,22 @@ public class FriendController {
         }
     }
 
-    @PostMapping("/request/{userId}")
+    @PostMapping("/request/{senderID}/{receiverID}")
     public ResponseEntity<?> sendRequest(
-            @PathVariable Integer userId,
-            @RequestParam Integer senderID) {
+            @PathVariable Integer senderID,
+            @PathVariable Integer receiverID) {
         try {
-            FriendResponseDTO response = friendService.sendRequest(senderID, userId);
+            FriendResponseDTO response = friendService.sendRequest(senderID, receiverID);
             return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 
-    @PostMapping("/accept/{friendRequestId}")
+    @PostMapping("/accept/{friendRequestId}/{currentUserID}")
     public ResponseEntity<?> acceptRequest(
             @PathVariable Integer friendRequestId,
-            @RequestParam Integer currentUserID) {
+            @PathVariable Integer currentUserID) {
         try {
             FriendResponseDTO response = friendService.acceptRequest(friendRequestId, currentUserID);
             return ResponseEntity.ok(response);
@@ -49,10 +49,10 @@ public class FriendController {
         }
     }
 
-    @PostMapping("/reject/{friendRequestId}")
+    @PostMapping("/reject/{friendRequestId}/{currentUserID}")
     public ResponseEntity<?> rejectRequest(
             @PathVariable Integer friendRequestId,
-            @RequestParam Integer currentUserID) {
+            @PathVariable Integer currentUserID) {
         try {
             String message = friendService.rejectRequest(friendRequestId, currentUserID);
             return ResponseEntity.ok(message);
@@ -61,20 +61,20 @@ public class FriendController {
         }
     }
 
-    @PostMapping("/unfriend/{userId}")
+    @PostMapping("/unfriend/{currentUserID}/{targetUserID}")
     public ResponseEntity<?> unfriend(
-            @PathVariable Integer userId,
-            @RequestParam Integer currentUserID) {
+            @PathVariable Integer currentUserID,
+            @PathVariable Integer targetUserID) {
         try {
-            String message = friendService.unfriend(currentUserID, userId);
+            String message = friendService.unfriend(currentUserID, targetUserID);
             return ResponseEntity.ok(message);
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 
-    @GetMapping("/requests")
-    public ResponseEntity<?> getPendingRequests(@RequestParam Integer userID) {
+    @GetMapping("/requests/{userID}")
+    public ResponseEntity<?> getPendingRequests(@PathVariable Integer userID) {
         try {
             List<FriendResponseDTO> requests = friendService.getPendingRequests(userID);
             return ResponseEntity.ok(requests);

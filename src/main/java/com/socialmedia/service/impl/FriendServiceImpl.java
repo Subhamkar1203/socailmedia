@@ -55,8 +55,10 @@ public class FriendServiceImpl implements FriendService {
                 throw new FriendRequestAlreadyExistsException();
             }
         }
+        Integer newId = friendsRepository.getMaxId() + 1;
 
         Friends request = new Friends();
+        request.setFriendshipID(newId);
         request.setUserID1(sender);
         request.setUserID2(receiver);
         request.setStatus(Friends.FriendStatus.pending);

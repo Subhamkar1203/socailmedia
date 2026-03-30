@@ -9,7 +9,6 @@ import lombok.Data;
 public class Friends {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "friendshipID", columnDefinition = "INT")
     private Integer friendshipID;
 
