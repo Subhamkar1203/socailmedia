@@ -34,16 +34,60 @@ public class FeedServiceImpl implements FeedService {
 
     @Override
     public FeedResponseDTO getFeed(Integer userId) {
+        return buildFeed(userId, null, null, null, false);
+    }
+
+    @Override
+    public FeedResponseDTO getFeedWithLimit(Integer userId, Integer limit) {
+        return buildFeed(userId, limit, null, null, false);
+    }
+
+    @Override
+    public FeedResponseDTO getFeedPaginated(Integer userId, Integer page, Integer size) {
+        return buildFeed(userId, null, page, size, false);
+    }
+
+    @Override
+    public FeedResponseDTO getFriendsFeed(Integer userId) {
+        return buildFeed(userId, null, null, null, true);
+    }
+
+    @Override
+    public FeedResponseDTO getTrendingFeed(Integer userId) {
+        FeedResponseDTO feed = buildFeed(userId, null, null, null, false);
+
+        List<FeedItemDTO> sorted = feed.getFeedItems().stream()
+                .sorted((a, b) -> Integer.compare(b.getLikeCount(), a.getLikeCount()))
+                .collect(Collectors.toList());
+
+        return FeedResponseDTO.builder()
+                .userId(feed.getUserId())
+                .friendsSummary(feed.getFriendsSummary())
+                .totalPosts(sorted.size())
+                .hasMore(false)
+                .feedItems(sorted)
+                .build();
+    }
+
+    private FeedResponseDTO buildFeed(Integer userId,
+                                      Integer limit,
+                                      Integer page,
+                                      Integer size,
+                                      boolean onlyFriends) {
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        List<Integer> friendIds = new ArrayList<>(
-                friendsRepository.findFriendIds(userId)
-        );
+        List<Integer> friendIds = new ArrayList<>(friendsRepository.findFriendIds(userId));
 
-        List<Integer> feedUserIds = new ArrayList<>(friendIds);
-        feedUserIds.add(userId);
+        List<Integer> feedUserIds = new ArrayList<>();
+
+        if (onlyFriends) {
+            feedUserIds.addAll(friendIds);
+        } else {
+            feedUserIds.addAll(friendIds);
+            feedUserIds.add(userId);
+        }
 
         List<String> friendNames = friendIds.stream()
                 .map(id -> userRepository.findById(id)
@@ -71,7 +115,9 @@ public class FeedServiceImpl implements FeedService {
         if (postIds.isEmpty()) {
             return FeedResponseDTO.builder()
                     .userId(userId)
-                    .friendsSummary(friendsSummary) 
+                    .friendsSummary(friendsSummary)
+                    .totalPosts(0)
+                    .hasMore(false)
                     .feedItems(Collections.emptyList())
                     .build();
         }
@@ -121,28 +167,54 @@ public class FeedServiceImpl implements FeedService {
             List<CommentDTO> comments = commentMap
                     .getOrDefault(postId, new ArrayList<>());
 
+            boolean isFriendPost = friendIds.contains(post.getUser().getUserID());
+
             return FeedItemDTO.builder()
                     .postId(postId)
-                    .userId(post.getUser().getUserID())
+                    .postOwnerId(post.getUser().getUserID())
                     .username(post.getUser().getUsername())
                     .content(post.getContent())
                     .createdAt(post.getTimestamp())
-
                     .likeCount(likeCount)
                     .isLiked(isLiked)
-
                     .commentCount(comments.size())
                     .comments(comments)
-
+                    .profilePicture(null)
+                    .isFriendPost(isFriendPost)
                     .build();
 
         }).collect(Collectors.toList());
 
         feedItems.sort((a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt()));
 
+        int total = feedItems.size();
+
+        if (page != null && size != null) {
+            int start = page * size;
+            int end = Math.min(start + size, total);
+            if (start < total) {
+                feedItems = feedItems.subList(start, end);
+            } else {
+                feedItems = Collections.emptyList();
+            }
+        }
+
+        if (limit != null && limit < feedItems.size()) {
+            feedItems = feedItems.subList(0, limit);
+        }
+
+        boolean hasMore = false;
+        if (page != null && size != null) {
+            hasMore = (page + 1) * size < total;
+        } else if (limit != null) {
+            hasMore = limit < total;
+        }
+
         return FeedResponseDTO.builder()
                 .userId(userId)
-                .friendsSummary(friendsSummary) 
+                .friendsSummary(friendsSummary)
+                .totalPosts(total)
+                .hasMore(hasMore)
                 .feedItems(feedItems)
                 .build();
     }

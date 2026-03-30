@@ -55,7 +55,6 @@ public class GroupServiceImpl implements GroupService {
     public GroupResponseDTO getGroupById(Integer id) {
         Groups group = groupRepository.findById(id)
                 .orElseThrow(() -> new GroupNotFoundException(id));
-
         return mapToDTO(group);
     }
 
@@ -65,17 +64,72 @@ public class GroupServiceImpl implements GroupService {
         Groups group = groupRepository.findById(id)
                 .orElseThrow(() -> new GroupNotFoundException(id));
 
-        User admin = new User();
-        admin.setUserID(dto.getAdminID());
+        if (dto.getGroupName() != null) {
+            group.setGroupName(dto.getGroupName());
+        }
 
-        group.setGroupName(dto.getGroupName());
-        group.setAdmin(admin);
+        if (dto.getAdminID() != null) {
+            User admin = new User();
+            admin.setUserID(dto.getAdminID());
+            group.setAdmin(admin);
+        }
 
         Groups updated = groupRepository.save(group);
         return mapToDTO(updated);
     }
 
-   
+    @Override
+    public List<GroupResponseDTO> getGroupsByAdmin(Integer adminId) {
+        return groupRepository.findByAdmin_UserID(adminId)
+                .stream()
+                .map(this::mapToDTO)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public void changeAdmin(Integer groupId, Integer newAdminId) {
+
+        Groups group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new GroupNotFoundException(groupId));
+
+        User admin = new User();
+        admin.setUserID(newAdminId);
+
+        group.setAdmin(admin);
+        groupRepository.save(group);
+    }
+
+    @Override
+    public List<GroupResponseDTO> searchGroups(String groupName) {
+        return groupRepository.findByGroupNameContainingIgnoreCase(groupName)
+                .stream()
+                .map(this::mapToDTO)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<GroupResponseDTO> getGroupsSortedById() {
+        return groupRepository.findAllByOrderByGroupIDAsc()
+                .stream()
+                .map(this::mapToDTO)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<GroupResponseDTO> getGroupsSortedByName() {
+        return groupRepository.findAllByOrderByGroupNameAsc()
+                .stream()
+                .map(this::mapToDTO)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<GroupResponseDTO> getGroupsSortedByAdmin() {
+        return groupRepository.findAllByOrderByAdmin_UserIDAsc()
+                .stream()
+                .map(this::mapToDTO)
+                .collect(Collectors.toList());
+    }
 
     private GroupResponseDTO mapToDTO(Groups group) {
         return new GroupResponseDTO(

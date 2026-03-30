@@ -15,4 +15,15 @@ public interface GroupService {
 
     GroupResponseDTO updateGroup(Integer id, GroupControllerDTO dto);
 
+    List<GroupResponseDTO> getGroupsByAdmin(Integer adminId);
+
+    void changeAdmin(Integer groupId, Integer newAdminId);
+
+    List<GroupResponseDTO> searchGroups(String groupName);
+
+    List<GroupResponseDTO> getGroupsSortedById();
+
+    List<GroupResponseDTO> getGroupsSortedByName();
+
+    List<GroupResponseDTO> getGroupsSortedByAdmin();
 }

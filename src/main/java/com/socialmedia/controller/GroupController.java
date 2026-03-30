@@ -30,16 +30,46 @@ public class GroupController {
         return ResponseEntity.ok(groupService.getAllGroups());
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<GroupResponseDTO> getGroupById(@PathVariable Integer id) {
-        return ResponseEntity.ok(groupService.getGroupById(id));
+    @GetMapping("/{groupId}")
+    public ResponseEntity<GroupResponseDTO> getGroupById(@PathVariable Integer groupId) {
+        return ResponseEntity.ok(groupService.getGroupById(groupId));
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<GroupResponseDTO> updateGroup(@PathVariable Integer id,
-                                                        @Valid @RequestBody GroupControllerDTO dto) {
-        return ResponseEntity.ok(groupService.updateGroup(id, dto));
+    @PatchMapping("/{groupId}")
+    public ResponseEntity<GroupResponseDTO> updateGroup(@PathVariable Integer groupId,
+                                                         @RequestBody GroupControllerDTO dto) {
+        return ResponseEntity.ok(groupService.updateGroup(groupId, dto));
     }
 
-   
+    @GetMapping("/admin/{adminId}")
+    public ResponseEntity<List<GroupResponseDTO>> getGroupsByAdmin(@PathVariable Integer adminId) {
+        return ResponseEntity.ok(groupService.getGroupsByAdmin(adminId));
+    }
+
+    @PatchMapping("/{groupId}/admin/{newAdminId}")
+    public ResponseEntity<String> changeAdmin(@PathVariable Integer groupId,
+                                             @PathVariable Integer newAdminId) {
+        groupService.changeAdmin(groupId, newAdminId);
+        return ResponseEntity.ok("Admin updated successfully");
+    }
+
+    @GetMapping("/search/name/{groupName}")
+    public ResponseEntity<List<GroupResponseDTO>> searchGroupsByName(@PathVariable String groupName) {
+        return ResponseEntity.ok(groupService.searchGroups(groupName));
+    }
+
+    @GetMapping("/sorted/id")
+    public ResponseEntity<List<GroupResponseDTO>> getGroupsSortedById() {
+        return ResponseEntity.ok(groupService.getGroupsSortedById());
+    }
+
+    @GetMapping("/sorted/name")
+    public ResponseEntity<List<GroupResponseDTO>> getGroupsSortedByName() {
+        return ResponseEntity.ok(groupService.getGroupsSortedByName());
+    }
+
+    @GetMapping("/sorted/admin")
+    public ResponseEntity<List<GroupResponseDTO>> getGroupsSortedByAdmin() {
+        return ResponseEntity.ok(groupService.getGroupsSortedByAdmin());
+    }
 }
