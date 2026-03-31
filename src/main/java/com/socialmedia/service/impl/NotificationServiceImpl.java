@@ -66,35 +66,18 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
-    public List<NotificationResponseDTO> getNotifications(Integer userID, String username) {
+    public String deleteNotification(Integer notificationID, Integer userID) {
 
-        if (userID != null) {
-            userRepository.findById(userID)
-                    .orElseThrow(() -> new RuntimeException("User not found with ID: " + userID));
-        }
-
-        String normalizedUsername = (username == null || username.isBlank()) ? null : username.trim();
-
-        if (normalizedUsername != null && userID == null) {
-            userRepository.findByUsernameIgnoreCase(normalizedUsername)
-                    .orElseThrow(() -> new RuntimeException("User not found with username: " + normalizedUsername));
-        }
-
-        return notificationRepository.findByFilters(userID, normalizedUsername)
-                .stream()
-                .map(this::toDTO)
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    public NotificationResponseDTO getNotificationForUser(Integer userID, Integer notificationID) {
-
-        userRepository.findById(userID)
-                .orElseThrow(() -> new RuntimeException("User not found with ID: " + userID));
-
-        Notification notification = notificationRepository.findForUser(notificationID, userID)
+        Notification notification = notificationRepository.findById(notificationID)
                 .orElseThrow(() -> new RuntimeException("Notification not found with ID: " + notificationID));
 
-        return toDTO(notification);
+        if (!notification.getUser().getUserID().equals(userID)) {
+            throw new RuntimeException(
+                    "Unauthorized: Notification does not belong to user ID " + userID);
+        }
+
+        notificationRepository.delete(notification);
+
+        return "Notification " + notificationID + " deleted successfully.";
     }
 }

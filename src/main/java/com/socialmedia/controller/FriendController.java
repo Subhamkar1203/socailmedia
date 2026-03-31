@@ -15,36 +15,11 @@ public class FriendController {
     @Autowired
     private FriendService friendService;
 
-    @GetMapping
-    public ResponseEntity<?> searchFriends(
-            @RequestParam(required = false) Integer userID,
-            @RequestParam(required = false) String search,
-            @RequestParam(required = false) String status) {
-        try {
-            List<FriendResponseDTO> friends = friendService.searchFriends(userID, search, status);
-            return ResponseEntity.ok(friends);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
-    }
-
     @GetMapping("/{userID}")
     public ResponseEntity<?> getFriends(@PathVariable Integer userID) {
         try {
             List<FriendResponseDTO> friends = friendService.getFriends(userID);
             return ResponseEntity.ok(friends);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
-    }
-
-    @GetMapping("/{userID}/{friendID}")
-    public ResponseEntity<?> getFriendRecord(
-            @PathVariable Integer userID,
-            @PathVariable Integer friendID) {
-        try {
-            FriendResponseDTO friend = friendService.getFriendRecord(userID, friendID);
-            return ResponseEntity.ok(friend);
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }

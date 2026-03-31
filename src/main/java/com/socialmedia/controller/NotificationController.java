@@ -15,18 +15,6 @@ public class NotificationController {
     @Autowired
     private NotificationService notificationService;
 
-    @GetMapping
-    public ResponseEntity<?> getNotificationsByFilters(
-            @RequestParam(required = false) Integer userID,
-            @RequestParam(required = false) String username) {
-        try {
-            List<NotificationResponseDTO> notifications = notificationService.getNotifications(userID, username);
-            return ResponseEntity.ok(notifications);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
-    }
-
     @GetMapping("/{userID}")
     public ResponseEntity<?> getNotifications(@PathVariable Integer userID) {
         try {
@@ -37,13 +25,13 @@ public class NotificationController {
         }
     }
 
-    @GetMapping("/{userID}/{notificationID}")
-    public ResponseEntity<?> getNotificationForUser(
-            @PathVariable Integer userID,
-            @PathVariable Integer notificationID) {
+    @DeleteMapping("/{id}/delete/{userID}")
+    public ResponseEntity<?> deleteNotification(
+            @PathVariable Integer id,
+            @PathVariable Integer userID) {
         try {
-            NotificationResponseDTO notification = notificationService.getNotificationForUser(userID, notificationID);
-            return ResponseEntity.ok(notification);
+            String message = notificationService.deleteNotification(id, userID);
+            return ResponseEntity.ok(message);
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }

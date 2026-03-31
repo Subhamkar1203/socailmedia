@@ -8,7 +8,6 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Optional;
 
 @Repository
 public interface MessageRepository extends JpaRepository<Message, Integer> {
@@ -28,45 +27,6 @@ public interface MessageRepository extends JpaRepository<Message, Integer> {
                         WHERE m.receiver.userID = :userId
                         """)
         List<Message> findMessagesForUser(@Param("userId") Integer userId);
-
-        @Query("""
-                        SELECT m FROM Message m
-                        JOIN FETCH m.sender
-                        JOIN FETCH m.receiver
-                        WHERE m.sender.userID = :senderId
-                        ORDER BY m.timestamp DESC
-                        """)
-        List<Message> findBySenderId(@Param("senderId") Integer senderId);
-
-        @Query("""
-                        SELECT m FROM Message m
-                        JOIN FETCH m.sender
-                        JOIN FETCH m.receiver
-                        WHERE m.receiver.userID = :receiverId
-                        ORDER BY m.timestamp DESC
-                        """)
-        List<Message> findByReceiverId(@Param("receiverId") Integer receiverId);
-
-        @Query("""
-                        SELECT m FROM Message m
-                        JOIN FETCH m.sender
-                        JOIN FETCH m.receiver
-                        WHERE m.messageID = :messageId
-                          AND (m.sender.userID = :userId OR m.receiver.userID = :userId)
-                        """)
-        Optional<Message> findVisibleMessageForUser(@Param("userId") Integer userId,
-                        @Param("messageId") Integer messageId);
-
-        @Query("""
-                        SELECT m FROM Message m
-                        JOIN FETCH m.sender
-                        JOIN FETCH m.receiver
-                        WHERE m.sender.userID = :senderId
-                          AND m.receiver.userID = :receiverId
-                        ORDER BY m.timestamp DESC
-                        """)
-        List<Message> findBySenderAndReceiver(@Param("senderId") Integer senderId,
-                        @Param("receiverId") Integer receiverId);
 
         @Query("SELECT MAX(m.messageID) FROM Message m")
         Integer findMaxMessageId();
