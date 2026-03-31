@@ -40,7 +40,7 @@ public class UserServiceImpl implements UserService {
                 .toList();
     }
 
-    // ✅ EXACT search only
+
     @Override
     public List<UserResponseDTO> searchUsers(String username) {
         return userRepository.findByUsernameIgnoreCase(username)
@@ -61,5 +61,19 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
 
         return "Profile updated successfully!";
+    }
+    @Override
+    public List<UserResponseDTO> getUsersSortedByUsername() {
+        return userRepository.findAll()
+                .stream()
+                .sorted((u1, u2) -> u1.getUsername()
+                        .compareToIgnoreCase(u2.getUsername()))
+                .map(this::mapToDTO)
+                .toList();
+    }
+
+    @Override
+    public Long getUserCount() {
+        return userRepository.count();
     }
 }

@@ -11,8 +11,6 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<User, Integer> {
 
     Optional<User> findByEmail(String email);
-
-
     Optional<User> findByUsernameIgnoreCase(String username);
     @Query("SELECT MAX(u.userID) FROM User u")
     Integer findMaxUserId();

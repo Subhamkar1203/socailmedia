@@ -49,4 +49,13 @@ public class UserController {
         String response = userService.updateProfile(userID, request);
         return ResponseEntity.ok(response);
     }
+    @GetMapping("/sorted")
+    public ResponseEntity<List<UserResponseDTO>> getUsersSortedByUsername() {
+        List<UserResponseDTO> users = userService.getUsersSortedByUsername();
+        return ResponseEntity.ok(users);
+    }
+    @GetMapping("/count")
+    public ResponseEntity<Long> getUserCount() {
+        return ResponseEntity.ok(userService.getUserCount());
+    }
 }
