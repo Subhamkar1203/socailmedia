@@ -22,6 +22,23 @@ public interface FriendsRepository extends JpaRepository<Friends, Integer> {
             "(f.userID1 = :user OR f.userID2 = :user) AND f.status = 'accepted'")
     List<Friends> findAcceptedFriends(@Param("user") User user);
 
+    @Query("""
+            SELECT f FROM Friends f
+            WHERE (:userId IS NULL OR f.userID1.userID = :userId OR f.userID2.userID = :userId)
+              AND (:status IS NULL OR f.status = :status)
+              AND (
+                    :search IS NULL
+                    OR LOWER(f.userID1.username) LIKE LOWER(CONCAT('%', :search, '%'))
+                    OR LOWER(f.userID2.username) LIKE LOWER(CONCAT('%', :search, '%'))
+                    OR LOWER(f.userID1.email) LIKE LOWER(CONCAT('%', :search, '%'))
+                    OR LOWER(f.userID2.email) LIKE LOWER(CONCAT('%', :search, '%'))
+                  )
+            ORDER BY f.friendshipID
+            """)
+    List<Friends> findByFilters(@Param("userId") Integer userId,
+                                @Param("status") Friends.FriendStatus status,
+                                @Param("search") String search);
+
     List<Friends> findByUserID2AndStatus(User userID2, Friends.FriendStatus status);
 
     @Query("""

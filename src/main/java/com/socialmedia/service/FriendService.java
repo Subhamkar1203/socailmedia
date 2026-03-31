@@ -16,5 +16,9 @@ public interface FriendService {
 
     List<FriendResponseDTO> getFriends(Integer userID);
 
+    FriendResponseDTO getFriendRecord(Integer userID, Integer friendID);
+
+    List<FriendResponseDTO> searchFriends(Integer userID, String search, String status);
+
     List<FriendResponseDTO> getPendingRequests(Integer userID);
 }

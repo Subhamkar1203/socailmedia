@@ -8,7 +8,9 @@ public interface NotificationService {
 
     List<NotificationResponseDTO> getNotifications(Integer userID);
 
-    String deleteNotification(Integer notificationID, Integer userID);
+    List<NotificationResponseDTO> getNotifications(Integer userID, String username);
+
+    NotificationResponseDTO getNotificationForUser(Integer userID, Integer notificationID);
 
     void createNotification(Integer userId, String message);
 }

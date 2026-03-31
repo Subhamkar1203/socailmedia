@@ -23,6 +23,14 @@ public class FriendServiceImpl implements FriendService {
     @Autowired
     private UserRepository userRepository;
 
+    public FriendServiceImpl() {
+    }
+
+    public FriendServiceImpl(FriendsRepository friendsRepository, UserRepository userRepository) {
+        this.friendsRepository = friendsRepository;
+        this.userRepository = userRepository;
+    }
+
     private FriendResponseDTO toDTO(Friends f) {
         FriendResponseDTO dto = new FriendResponseDTO();
         dto.setFriendshipID(f.getFriendshipID());
@@ -133,6 +141,46 @@ public class FriendServiceImpl implements FriendService {
                 .orElseThrow(() -> new UserNotFoundException(userID));
 
         return friendsRepository.findAcceptedFriends(user)
+                .stream()
+                .map(this::toDTO)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public FriendResponseDTO getFriendRecord(Integer userID, Integer friendID) {
+
+        userRepository.findById(userID)
+                .orElseThrow(() -> new UserNotFoundException(userID));
+
+        Friends friendship = friendsRepository.findById(friendID)
+                .orElseThrow(() -> new FriendRequestNotFoundException(friendID));
+
+        boolean belongsToUser = friendship.getUserID1().getUserID().equals(userID)
+                || friendship.getUserID2().getUserID().equals(userID);
+
+        if (!belongsToUser) {
+            throw new UnauthorizedFriendActionException("view");
+        }
+
+        return toDTO(friendship);
+    }
+
+    @Override
+    public List<FriendResponseDTO> searchFriends(Integer userID, String search, String status) {
+
+        if (userID != null) {
+            userRepository.findById(userID)
+                    .orElseThrow(() -> new UserNotFoundException(userID));
+        }
+
+        Friends.FriendStatus friendStatus = null;
+        if (status != null && !status.isBlank()) {
+            friendStatus = Friends.FriendStatus.valueOf(status.trim().toLowerCase());
+        }
+
+        String normalizedSearch = (search == null || search.isBlank()) ? null : search.trim();
+
+        return friendsRepository.findByFilters(userID, friendStatus, normalizedSearch)
                 .stream()
                 .map(this::toDTO)
                 .collect(Collectors.toList());

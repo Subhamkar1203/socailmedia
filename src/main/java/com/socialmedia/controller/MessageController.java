@@ -23,9 +23,38 @@ public class MessageController {
         return messageService.sendMessage(request);
     }
 
+    @GetMapping
+    public List<MessageDTO> getMessagesByFilters(
+            @RequestParam(required = false) Integer senderId,
+            @RequestParam(required = false) Integer receiverId,
+            @RequestParam(required = false) Integer currentUserId) {
+
+        if (senderId != null && receiverId != null) {
+            Integer viewingUserId = (currentUserId != null) ? currentUserId : senderId;
+            return messageService.getMessagesByParticipants(senderId, receiverId, viewingUserId);
+        }
+
+        if (senderId != null) {
+            return messageService.getMessagesBySender(senderId);
+        }
+
+        if (receiverId != null) {
+            return messageService.getMessagesByReceiver(receiverId);
+        }
+
+        throw new RuntimeException("At least one filter parameter is required.");
+    }
+
     @GetMapping("/{userId}")
     public List<MessageDTO> getMessages(@PathVariable Integer userId) {
         return messageService.getMessagesForUser(userId);
+    }
+
+    @GetMapping("/{userId}/{messageId}")
+    public MessageDTO getMessageForUser(
+            @PathVariable Integer userId,
+            @PathVariable Integer messageId) {
+        return messageService.getMessageForUser(userId, messageId);
     }
 
     @GetMapping("/chat")

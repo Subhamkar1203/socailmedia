@@ -66,18 +66,35 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
-    public String deleteNotification(Integer notificationID, Integer userID) {
+    public List<NotificationResponseDTO> getNotifications(Integer userID, String username) {
 
-        Notification notification = notificationRepository.findById(notificationID)
-                .orElseThrow(() -> new RuntimeException("Notification not found with ID: " + notificationID));
-
-        if (!notification.getUser().getUserID().equals(userID)) {
-            throw new RuntimeException(
-                    "Unauthorized: Notification does not belong to user ID " + userID);
+        if (userID != null) {
+            userRepository.findById(userID)
+                    .orElseThrow(() -> new RuntimeException("User not found with ID: " + userID));
         }
 
-        notificationRepository.delete(notification);
+        String normalizedUsername = (username == null || username.isBlank()) ? null : username.trim();
 
-        return "Notification " + notificationID + " deleted successfully.";
+        if (normalizedUsername != null && userID == null) {
+            userRepository.findByUsernameIgnoreCase(normalizedUsername)
+                    .orElseThrow(() -> new RuntimeException("User not found with username: " + normalizedUsername));
+        }
+
+        return notificationRepository.findByFilters(userID, normalizedUsername)
+                .stream()
+                .map(this::toDTO)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public NotificationResponseDTO getNotificationForUser(Integer userID, Integer notificationID) {
+
+        userRepository.findById(userID)
+                .orElseThrow(() -> new RuntimeException("User not found with ID: " + userID));
+
+        Notification notification = notificationRepository.findForUser(notificationID, userID)
+                .orElseThrow(() -> new RuntimeException("Notification not found with ID: " + notificationID));
+
+        return toDTO(notification);
     }
 }
