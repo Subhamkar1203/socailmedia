@@ -12,7 +12,6 @@ import java.sql.Timestamp;
 import java.time.Instant;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class NotificationServiceImpl implements NotificationService {
@@ -62,22 +61,36 @@ public class NotificationServiceImpl implements NotificationService {
         return notificationRepository.findByUserOrderByTimestampDesc(user)
                 .stream()
                 .map(this::toDTO)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override
-    public String deleteNotification(Integer notificationID, Integer userID) {
+    public List<NotificationResponseDTO> getLatestNotifications(Integer userID) {
+        User user = userRepository.findById(userID)
+                .orElseThrow(() -> new UserNotFoundException(userID));
 
-        Notification notification = notificationRepository.findById(notificationID)
-                .orElseThrow(() -> new RuntimeException("Notification not found with ID: " + notificationID));
+        return notificationRepository.findTop5ByUserOrderByTimestampDesc(user)
+                .stream()
+                .map(this::toDTO)
+                .toList();
+    }
 
-        if (!notification.getUser().getUserID().equals(userID)) {
-            throw new RuntimeException(
-                    "Unauthorized: Notification does not belong to user ID " + userID);
-        }
+    @Override
+    public Long getNotificationCount(Integer userID) {
+        User user = userRepository.findById(userID)
+                .orElseThrow(() -> new UserNotFoundException(userID));
+        return notificationRepository.countByUser(user);
+    }
 
-        notificationRepository.delete(notification);
-
-        return "Notification " + notificationID + " deleted successfully.";
+    @Override
+    public NotificationResponseDTO createNotificationResponse(Integer userId, String message) {
+        createNotification(userId, message);
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException(userId));
+        Notification notification = notificationRepository.findTop5ByUserOrderByTimestampDesc(user)
+                .stream()
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Notification was not created."));
+        return toDTO(notification);
     }
 }

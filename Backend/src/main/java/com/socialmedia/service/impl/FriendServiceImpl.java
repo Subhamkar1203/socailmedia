@@ -10,7 +10,9 @@ import com.socialmedia.service.FriendService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -32,6 +34,11 @@ public class FriendServiceImpl implements FriendService {
         dto.setUsername2(f.getUserID2().getUsername());
         dto.setStatus(f.getStatus().name());
         return dto;
+    }
+
+    private User getUser(Integer userID) {
+        return userRepository.findById(userID)
+                .orElseThrow(() -> new UserNotFoundException(userID));
     }
 
     @Override
@@ -141,12 +148,82 @@ public class FriendServiceImpl implements FriendService {
     @Override
     public List<FriendResponseDTO> getPendingRequests(Integer userID) {
 
-        User user = userRepository.findById(userID)
-                .orElseThrow(() -> new UserNotFoundException(userID));
+        User user = getUser(userID);
 
         return friendsRepository.findByUserID2AndStatus(user, Friends.FriendStatus.pending)
                 .stream()
                 .map(this::toDTO)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<FriendResponseDTO> getSentRequests(Integer userID) {
+        User user = getUser(userID);
+
+        return friendsRepository.findByUserID1AndStatus(user, Friends.FriendStatus.pending)
+                .stream()
+                .map(this::toDTO)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public Map<String, Object> getFriendStatus(Integer user1ID, Integer user2ID) {
+        User user1 = getUser(user1ID);
+        User user2 = getUser(user2ID);
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("user1Id", user1ID);
+        response.put("user2Id", user2ID);
+
+        Optional<Friends> friendship = friendsRepository.findFriendship(user1, user2);
+        if (friendship.isEmpty()) {
+            response.put("status", "none");
+            response.put("areFriends", false);
+            response.put("pending", false);
+            return response;
+        }
+
+        Friends existing = friendship.get();
+        response.put("friendshipId", existing.getFriendshipID());
+        response.put("status", existing.getStatus().name());
+        response.put("areFriends", existing.getStatus() == Friends.FriendStatus.accepted);
+        response.put("pending", existing.getStatus() == Friends.FriendStatus.pending);
+        response.put("requestedBy", existing.getUserID1().getUserID());
+        response.put("requestedTo", existing.getUserID2().getUserID());
+        return response;
+    }
+
+    @Override
+    public List<Integer> getFriendIds(Integer userID) {
+        getUser(userID);
+        return friendsRepository.findFriendIds(userID);
+    }
+
+    @Override
+    public Map<String, Object> findFriendByName(String username, Integer currentUserID) {
+        User found = userRepository.findByUsernameIgnoreCase(username)
+                .orElseThrow(() -> new RuntimeException("User not found with username: " + username));
+        return buildSearchResult(found, currentUserID);
+    }
+
+    @Override
+    public Map<String, Object> findFriendByEmail(String email, Integer currentUserID) {
+        User found = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found with email: " + email));
+        return buildSearchResult(found, currentUserID);
+    }
+
+    private Map<String, Object> buildSearchResult(User found, Integer currentUserID) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("userID", found.getUserID());
+        result.put("username", found.getUsername());
+        result.put("email", found.getEmail());
+
+        if (currentUserID != null && !currentUserID.equals(found.getUserID())) {
+            Optional<Friends> relationship = friendsRepository.findFriendship(getUser(currentUserID), found);
+            result.put("friendshipStatus", relationship.map(f -> f.getStatus().name()).orElse("none"));
+        }
+
+        return result;
     }
 }

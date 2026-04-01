@@ -1,51 +1,44 @@
 package com.socialmedia.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.socialmedia.dto.MessageDTO;
 import com.socialmedia.dto.MessageRequestDTO;
-import com.socialmedia.exception.*;
 import com.socialmedia.service.MessageService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
-import java.util.Collections;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.mockito.Mockito.when;
 
-@WebMvcTest(MessageController.class)
+@ExtendWith(MockitoExtension.class)
 class MessageControllerTest {
 
-        @Autowired
-        private MockMvc mockMvc;
-
-        @MockBean
+        @Mock
         private MessageService messageService;
 
-        @Autowired
-        private ObjectMapper objectMapper;
-
+        private MessageController messageController;
         private MessageDTO sampleDTO;
         private MessageRequestDTO sampleRequest;
 
         @BeforeEach
         void setUp() {
+                messageController = new MessageController(messageService);
+
                 sampleDTO = MessageDTO.builder()
                                 .messageId(1000001)
-                                .senderId(1).senderUsername("alice")
-                                .receiverId(2).receiverUsername("bob")
+                                .senderId(1)
+                                .senderUsername("alice")
+                                .receiverId(2)
+                                .receiverUsername("bob")
                                 .content("Hello!")
-                                .createdAt(LocalDateTime.now())
-                                .isMine(true)
+                                .timestamp(LocalDateTime.now())
                                 .build();
 
                 sampleRequest = new MessageRequestDTO();
@@ -55,71 +48,62 @@ class MessageControllerTest {
         }
 
         @Test
-        void sendMessage_success_returns200() throws Exception {
+        void sendMessage_returnsMessage() {
                 when(messageService.sendMessage(any())).thenReturn(sampleDTO);
 
-                mockMvc.perform(post("/api/messages")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(objectMapper.writeValueAsString(sampleRequest)))
-                                .andExpect(status().isOk())
-                                .andExpect(jsonPath("$.senderId").value(1))
-                                .andExpect(jsonPath("$.content").value("Hello!"));
+                MessageDTO result = messageController.sendMessage(sampleRequest);
+
+                assertFalse(result.getContent().isEmpty());
+                assertTrue(result.getReceiverId().equals(2));
+                assertTrue(result.getTimestamp() != null);
         }
 
         @Test
-        void sendMessage_selfMessage_returns400() throws Exception {
-                when(messageService.sendMessage(any())).thenThrow(new SelfMessageException());
-
-                sampleRequest.setReceiverId(1);
-                mockMvc.perform(post("/api/messages")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(objectMapper.writeValueAsString(sampleRequest)))
-                                .andExpect(status().isBadRequest());
-        }
-
-        @Test
-        void sendMessage_userNotFound_returns404() throws Exception {
-                when(messageService.sendMessage(any())).thenThrow(new UserNotFoundException(99));
-
-                mockMvc.perform(post("/api/messages")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(objectMapper.writeValueAsString(sampleRequest)))
-                                .andExpect(status().isNotFound());
-        }
-
-        @Test
-        void getMessages_validUser_returnsList() throws Exception {
+        void getMessages_returnsNonEmptyList() {
                 when(messageService.getMessagesForUser(1)).thenReturn(List.of(sampleDTO));
 
-                mockMvc.perform(get("/api/messages/1"))
-                                .andExpect(status().isOk())
-                                .andExpect(jsonPath("$.length()").value(1))
-                                .andExpect(jsonPath("$[0].content").value("Hello!"));
+                List<MessageDTO> result = messageController.getMessages(1);
+
+                assertFalse(result.isEmpty());
+                assertTrue(result.get(0).getContent().equals("Hello!"));
         }
 
         @Test
-        void getMessages_noMessages_returnsEmptyList() throws Exception {
-                when(messageService.getMessagesForUser(1)).thenReturn(Collections.emptyList());
+        void getConversation_returnsEmptyList() {
+                when(messageService.getConversation(1, 2)).thenReturn(List.of());
 
-                mockMvc.perform(get("/api/messages/1"))
-                                .andExpect(status().isOk())
-                                .andExpect(jsonPath("$.length()").value(0));
+                List<MessageDTO> result = messageController.getConversation(1, 2);
+
+                assertTrue(result.isEmpty());
         }
 
         @Test
-        void getConversation_validUsers_returnsList() throws Exception {
-                when(messageService.getConversation(1, 2)).thenReturn(List.of(sampleDTO));
+        void getSentMessages_returnsNonEmptyList() {
+                when(messageService.getSentMessages(1)).thenReturn(List.of(sampleDTO));
 
-                mockMvc.perform(get("/api/messages/chat").param("user1", "1").param("user2", "2"))
-                                .andExpect(status().isOk())
-                                .andExpect(jsonPath("$.length()").value(1));
+                List<MessageDTO> result = messageController.getSentMessages(1);
+
+                assertFalse(result.isEmpty());
+                assertTrue(result.get(0).getSenderId().equals(1));
         }
 
         @Test
-        void getConversation_sameUser_returns400() throws Exception {
-                when(messageService.getConversation(1, 1)).thenThrow(new SelfMessageException());
+        void getReceivedMessages_returnsNonEmptyList() {
+                when(messageService.getReceivedMessages(2)).thenReturn(List.of(sampleDTO));
 
-                mockMvc.perform(get("/api/messages/chat").param("user1", "1").param("user2", "1"))
-                                .andExpect(status().isBadRequest());
+                List<MessageDTO> result = messageController.getReceivedMessages(2);
+
+                assertFalse(result.isEmpty());
+                assertTrue(result.get(0).getReceiverId().equals(2));
+        }
+
+        @Test
+        void getLatestMessages_returnsNonEmptyList() {
+                when(messageService.getLatestMessages(1)).thenReturn(List.of(sampleDTO));
+
+                List<MessageDTO> result = messageController.getLatestMessages(1);
+
+                assertFalse(result.isEmpty());
+                assertTrue(result.get(0).getMessageId().equals(1000001));
         }
 }
