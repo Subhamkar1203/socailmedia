@@ -5,7 +5,9 @@ import com.socialmedia.dto.CommentResponseDTO;
 import com.socialmedia.entity.Comments;
 import com.socialmedia.entity.Posts;
 import com.socialmedia.entity.User;
+import com.socialmedia.exception.PostsNotFound;
 import com.socialmedia.exception.ResourceNotFoundException;
+import com.socialmedia.exception.UserNotFoundException;
 import com.socialmedia.repository.CommentRepository;
 import com.socialmedia.repository.PostsRepository;
 import com.socialmedia.repository.UserRepository;
@@ -36,10 +38,10 @@ public class CommentServiceImpl implements CommentService {
     public CommentResponseDTO addComment(CommentRequestDTO requestDTO) {
 
         Posts post = postsRepository.findById(requestDTO.getPostId())
-                .orElseThrow(() -> new ResourceNotFoundException("Post not found"));
+                .orElseThrow(() -> new PostsNotFound("Post not found with id "+requestDTO.getPostId()));
 
         User user = userRepository.findById(requestDTO.getUserId())
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException(requestDTO.getUserId()));
 
 
         Integer maxId = commentRepository.findMaxCommentId();

@@ -24,14 +24,9 @@ public class PostsController {
     }
 
     @GetMapping("/{postId}")
-    public ResponseEntity<?> getPost(@PathVariable Integer postId) {
-        try {
-            PostsResponseDTO post = postsService.getParticular(postId);
-            return ResponseEntity.ok(post);
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(e.getMessage());
-        }
+    public ResponseEntity<PostsResponseDTO> getPost(@PathVariable Integer postId) {
+            return ResponseEntity.ok(postsService.getParticular(postId));
+
     }
 
     @GetMapping("/user/{userId}")
@@ -46,11 +41,7 @@ public class PostsController {
 
     @DeleteMapping("/{postId}")
     public ResponseEntity<String> deletePost(@PathVariable Integer postId) {
-        try {
             return ResponseEntity.ok(postsService.deleteParticular(postId));
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(e.getMessage());
-        }
+
     }
 }

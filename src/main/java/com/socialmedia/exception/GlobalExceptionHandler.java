@@ -25,7 +25,10 @@ public class GlobalExceptionHandler {
     private ResponseEntity<Map<String, Object>> build(HttpStatus status, String message) {
         return ResponseEntity.status(status).body(body(status, message));
     }
-
+  @ExceptionHandler(PostsNotFound.class)
+  public ResponseEntity<Map<String,Object>> handlePostNotFound(PostsNotFound obj) {
+      return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body(HttpStatus.NOT_FOUND,obj.getMessage()));
+  }
 
     @ExceptionHandler(GroupNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleGroupNotFound(GroupNotFoundException ex) {

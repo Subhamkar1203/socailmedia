@@ -4,6 +4,8 @@ import com.socialmedia.dto.PostsDTO;
 import com.socialmedia.dto.PostsResponseDTO;
 import com.socialmedia.entity.Posts;
 import com.socialmedia.entity.User;
+import com.socialmedia.exception.PostsNotFound;
+import com.socialmedia.exception.UserNotFoundException;
 import com.socialmedia.repository.PostsRepository;
 import com.socialmedia.repository.UserRepository;
 import com.socialmedia.service.PostsService;
@@ -36,10 +38,10 @@ public class PostsServiceImpl implements PostsService {
     @Override
     public String savePost(PostsDTO postDTO) {
         User user = userRepository.findById(postDTO.getUserID())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException(postDTO.getUserID()));
 
         Integer maxId = postsRepository.findMaxPostId();
-        Integer nextId = (maxId == null) ? 101 : maxId + 1;// ✅ manual ID
+        Integer nextId = (maxId == null) ? 101 : maxId + 1;
 
         Posts post = Posts.builder()
                 .postID(nextId)
@@ -55,13 +57,13 @@ public class PostsServiceImpl implements PostsService {
     @Override
     public PostsResponseDTO getParticular(Integer postID) {
         Posts post = postsRepository.findById(postID)
-                .orElseThrow(() -> new RuntimeException("Post not found"));
+                .orElseThrow(() -> new PostsNotFound("Post not found with postID "+postID));
         return toDTO(post);
     }
 
     @Override
     public List<PostsResponseDTO> getAll(Integer userID) {
-        return postsRepository.findByUser_UserID(userID)   // ✅ NOT "In"
+        return postsRepository.findByUser_UserID(userID)
                 .stream()
                 .map(this::toDTO)
                 .collect(Collectors.toList());
@@ -78,7 +80,7 @@ public class PostsServiceImpl implements PostsService {
     @Override
     public String deleteParticular(Integer postID) {
         Posts post = postsRepository.findById(postID)
-                .orElseThrow(() -> new RuntimeException("Post not found"));
+                .orElseThrow(() -> new PostsNotFound("Post not found with ID "+postID));
         postsRepository.delete(post);
         return String.format("Post %d deleted successfully", postID);
     }
