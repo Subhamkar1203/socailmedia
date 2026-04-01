@@ -8,7 +8,11 @@ public interface NotificationService {
 
     List<NotificationResponseDTO> getNotifications(Integer userID);
 
-    String deleteNotification(Integer notificationID, Integer userID);
-
     void createNotification(Integer userId, String message);
+
+    List<NotificationResponseDTO> getLatestNotifications(Integer userID);
+
+    Long getNotificationCount(Integer userID);
+
+    NotificationResponseDTO createNotificationResponse(Integer userId, String message);
 }

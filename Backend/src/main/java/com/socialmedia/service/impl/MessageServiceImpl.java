@@ -34,21 +34,21 @@ public class MessageServiceImpl implements MessageService {
         this.notificationService = notificationService;
     }
 
-    private MessageDTO toDTO(Message m, Integer currentUserId) {
+    private MessageDTO toDTO(Message m) {
         return MessageDTO.builder()
                 .messageId(m.getMessageID())
-
                 .senderId(m.getSender().getUserID())
                 .senderUsername(m.getSender().getUsername())
-
                 .receiverId(m.getReceiver().getUserID())
                 .receiverUsername(m.getReceiver().getUsername())
-
                 .content(m.getMessageText())
-                .createdAt(m.getTimestamp().toLocalDateTime())
-                .isMine(m.getSender().getUserID().equals(currentUserId))
-
+                .timestamp(m.getTimestamp().toLocalDateTime())
                 .build();
+    }
+
+    private User getUser(Integer userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException(userId));
     }
 
     @Override
@@ -89,7 +89,7 @@ public class MessageServiceImpl implements MessageService {
                 receiver.getUserID(),
                 "A new notification from " + sender.getUsername());
 
-        return toDTO(saved, request.getSenderId());
+        return toDTO(saved);
     }
 
     @Override
@@ -107,7 +107,7 @@ public class MessageServiceImpl implements MessageService {
 
         return messageRepository.findConversation(user1, user2)
                 .stream()
-                .map(m -> toDTO(m, user1ID))
+                .map(this::toDTO)
                 .collect(Collectors.toList());
     }
 
@@ -120,7 +120,35 @@ public class MessageServiceImpl implements MessageService {
         List<Message> messages = messageRepository.findMessagesForUser(userId);
 
         return messages.stream()
-                .map(m -> toDTO(m, userId))
+                .map(this::toDTO)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<MessageDTO> getSentMessages(Integer userId) {
+        getUser(userId);
+        return messageRepository.findBySender_UserIDOrderByTimestampDesc(userId)
+                .stream()
+                .map(this::toDTO)
+                .toList();
+    }
+
+    @Override
+    public List<MessageDTO> getReceivedMessages(Integer userId) {
+        getUser(userId);
+        return messageRepository.findByReceiver_UserIDOrderByTimestampDesc(userId)
+                .stream()
+                .map(this::toDTO)
+                .toList();
+    }
+
+    @Override
+    public List<MessageDTO> getLatestMessages(Integer userId) {
+        getUser(userId);
+        return messageRepository.findBySender_UserIDOrReceiver_UserIDOrderByTimestampDesc(userId, userId)
+                .stream()
+                .limit(10)
+                .map(this::toDTO)
+                .toList();
     }
 }

@@ -25,13 +25,29 @@ public class NotificationController {
         }
     }
 
-    @DeleteMapping("/{id}/delete/{userID}")
-    public ResponseEntity<?> deleteNotification(
-            @PathVariable Integer id,
-            @PathVariable Integer userID) {
+    @GetMapping("/latest/{userID}")
+    public ResponseEntity<?> getLatestNotifications(@PathVariable Integer userID) {
         try {
-            String message = notificationService.deleteNotification(id, userID);
-            return ResponseEntity.ok(message);
+            return ResponseEntity.ok(notificationService.getLatestNotifications(userID));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @GetMapping("/count/{userID}")
+    public ResponseEntity<?> getNotificationCount(@PathVariable Integer userID) {
+        try {
+            return ResponseEntity.ok(notificationService.getNotificationCount(userID));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @PostMapping
+    public ResponseEntity<?> createNotification(@RequestParam Integer userID,
+            @RequestParam String content) {
+        try {
+            return ResponseEntity.ok(notificationService.createNotificationResponse(userID, content));
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
