@@ -35,4 +35,19 @@ public class MessageController {
 
         return messageService.getConversation(user1, user2);
     }
+
+    @GetMapping("/sent/{userId}")
+    public List<MessageDTO> getSentMessages(@PathVariable Integer userId) {
+        return messageService.getSentMessages(userId);
+    }
+
+    @GetMapping("/received/{userId}")
+    public List<MessageDTO> getReceivedMessages(@PathVariable Integer userId) {
+        return messageService.getReceivedMessages(userId);
+    }
+
+    @GetMapping("/latest/{userId}")
+    public List<MessageDTO> getLatestMessages(@PathVariable Integer userId) {
+        return messageService.getLatestMessages(userId);
+    }
 }

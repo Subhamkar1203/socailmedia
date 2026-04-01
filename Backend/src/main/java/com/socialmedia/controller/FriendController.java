@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/friends")
@@ -78,6 +79,54 @@ public class FriendController {
         try {
             List<FriendResponseDTO> requests = friendService.getPendingRequests(userID);
             return ResponseEntity.ok(requests);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @GetMapping("/sent-requests/{userID}")
+    public ResponseEntity<?> getSentRequests(@PathVariable Integer userID) {
+        try {
+            return ResponseEntity.ok(friendService.getSentRequests(userID));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @GetMapping("/status")
+    public ResponseEntity<?> getFriendStatus(@RequestParam Integer user1, @RequestParam Integer user2) {
+        try {
+            Map<String, Object> status = friendService.getFriendStatus(user1, user2);
+            return ResponseEntity.ok(status);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @GetMapping("/ids/{userID}")
+    public ResponseEntity<?> getFriendIds(@PathVariable Integer userID) {
+        try {
+            return ResponseEntity.ok(friendService.getFriendIds(userID));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @GetMapping("/search/name/{username}")
+    public ResponseEntity<?> findFriendByName(@PathVariable String username,
+                                              @RequestParam(required = false) Integer currentUserID) {
+        try {
+            return ResponseEntity.ok(friendService.findFriendByName(username, currentUserID));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @GetMapping("/search/email/{email}")
+    public ResponseEntity<?> findFriendByEmail(@PathVariable String email,
+                                               @RequestParam(required = false) Integer currentUserID) {
+        try {
+            return ResponseEntity.ok(friendService.findFriendByEmail(email, currentUserID));
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }

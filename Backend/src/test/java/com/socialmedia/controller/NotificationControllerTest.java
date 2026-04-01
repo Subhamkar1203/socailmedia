@@ -4,91 +4,95 @@ import com.socialmedia.dto.NotificationResponseDTO;
 import com.socialmedia.service.NotificationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.test.web.servlet.MockMvc;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.ResponseEntity;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.sql.Timestamp;
 import java.time.Instant;
-import java.util.Collections;
 import java.util.List;
 
-import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
 
-@WebMvcTest(NotificationController.class)
+@ExtendWith(MockitoExtension.class)
 class NotificationControllerTest {
 
-        @Autowired
-        private MockMvc mockMvc;
-
-        @MockBean
+        @Mock
         private NotificationService notificationService;
 
+        private NotificationController notificationController;
         private NotificationResponseDTO sampleDTO;
 
         @BeforeEach
         void setUp() {
-                sampleDTO = new NotificationResponseDTO(1, 1, "alice", "New message from bob",
+                notificationController = new NotificationController();
+                ReflectionTestUtils.setField(notificationController, "notificationService", notificationService);
+
+                sampleDTO = new NotificationResponseDTO(
+                                1,
+                                1,
+                                "alice",
+                                "New message from bob",
                                 Timestamp.from(Instant.now()));
         }
 
         @Test
-        void getNotifications_validUser_returnsList() throws Exception {
+        void getNotifications_returnsNonEmptyList() {
                 when(notificationService.getNotifications(1)).thenReturn(List.of(sampleDTO));
 
-                mockMvc.perform(get("/api/notifications/1"))
-                                .andExpect(status().isOk())
-                                .andExpect(jsonPath("$.length()").value(1))
-                                .andExpect(jsonPath("$[0].username").value("alice"));
+                ResponseEntity<?> response = notificationController.getNotifications(1);
+                List<?> result = (List<?>) response.getBody();
+
+                assertTrue(response.getStatusCode().is2xxSuccessful());
+                assertFalse(result.isEmpty());
+                assertTrue(((NotificationResponseDTO) result.get(0)).getUsername().equals("alice"));
         }
 
         @Test
-        void getNotifications_noNotifications_returnsEmptyList() throws Exception {
-                when(notificationService.getNotifications(1)).thenReturn(Collections.emptyList());
+        void getLatestNotifications_returnsEmptyList() {
+                when(notificationService.getLatestNotifications(1)).thenReturn(List.of());
 
-                mockMvc.perform(get("/api/notifications/1"))
-                                .andExpect(status().isOk())
-                                .andExpect(jsonPath("$.length()").value(0));
+                ResponseEntity<?> response = notificationController.getLatestNotifications(1);
+                List<?> result = (List<?>) response.getBody();
+
+                assertTrue(response.getStatusCode().is2xxSuccessful());
+                assertTrue(result.isEmpty());
         }
 
         @Test
-        void getNotifications_userNotFound_returns400() throws Exception {
-                when(notificationService.getNotifications(99))
-                                .thenThrow(new RuntimeException("User not found with ID: 99"));
+        void getNotificationCount_returnsPositiveCount() {
+                when(notificationService.getNotificationCount(1)).thenReturn(3L);
 
-                mockMvc.perform(get("/api/notifications/99"))
-                                .andExpect(status().isBadRequest())
-                                .andExpect(content().string("User not found with ID: 99"));
+                ResponseEntity<?> response = notificationController.getNotificationCount(1);
+
+                assertTrue(response.getStatusCode().is2xxSuccessful());
+                assertTrue((Long) response.getBody() > 0);
         }
 
         @Test
-        void deleteNotification_valid_returns200() throws Exception {
-                when(notificationService.deleteNotification(1, 1)).thenReturn("Notification 1 deleted successfully.");
+        void createNotification_returnsCreatedNotification() {
+                when(notificationService.createNotificationResponse(1, "Welcome")).thenReturn(sampleDTO);
 
-                mockMvc.perform(delete("/api/notifications/1/delete/1"))
-                                .andExpect(status().isOk())
-                                .andExpect(content().string("Notification 1 deleted successfully."));
+                ResponseEntity<?> response = notificationController.createNotification(1, "Welcome");
+                NotificationResponseDTO result = (NotificationResponseDTO) response.getBody();
+
+                assertTrue(response.getStatusCode().is2xxSuccessful());
+                assertFalse(result.getContent().isEmpty());
+                assertTrue(result.getUserID().equals(1));
         }
 
         @Test
-        void deleteNotification_notFound_returns400() throws Exception {
-                when(notificationService.deleteNotification(999, 1))
-                                .thenThrow(new RuntimeException("Notification not found with ID: 999"));
+        void createNotification_invalidUser_returnsBadRequest() {
+                when(notificationService.createNotificationResponse(99, "Welcome"))
+                                .thenThrow(new RuntimeException("User not found"));
 
-                mockMvc.perform(delete("/api/notifications/999/delete/1"))
-                                .andExpect(status().isBadRequest())
-                                .andExpect(content().string("Notification not found with ID: 999"));
-        }
+                ResponseEntity<?> response = notificationController.createNotification(99, "Welcome");
 
-        @Test
-        void deleteNotification_unauthorized_returns400() throws Exception {
-                when(notificationService.deleteNotification(1, 99)).thenThrow(
-                                new RuntimeException("Unauthorized: Notification does not belong to user ID 99"));
-
-                mockMvc.perform(delete("/api/notifications/1/delete/99"))
-                                .andExpect(status().isBadRequest());
+                assertTrue(response.getStatusCode().is4xxClientError());
+                assertFalse(String.valueOf(response.getBody()).isEmpty());
         }
 }

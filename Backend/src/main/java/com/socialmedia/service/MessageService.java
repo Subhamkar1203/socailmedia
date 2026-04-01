@@ -12,4 +12,10 @@ public interface MessageService {
     List<MessageDTO> getMessagesForUser(Integer userId);
 
     List<MessageDTO> getConversation(Integer user1ID, Integer user2ID);
+
+    List<MessageDTO> getSentMessages(Integer userId);
+
+    List<MessageDTO> getReceivedMessages(Integer userId);
+
+    List<MessageDTO> getLatestMessages(Integer userId);
 }
