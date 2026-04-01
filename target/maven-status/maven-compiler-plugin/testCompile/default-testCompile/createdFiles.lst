@@ -1,0 +1,16 @@
+com\socialmedia\dto\GroupControllerDTOTest.class
+com\socialmedia\service\AuthServiceTest.class
+com\socialmedia\service\MessageServiceTest.class
+com\socialmedia\controller\AuthControllerTest.class
+com\socialmedia\controller\UserControllerTest.class
+com\socialmedia\controller\LikeControllerTest.class
+com\socialmedia\service\FriendServiceTest.class
+com\socialmedia\controller\NotificationControllerTest.class
+com\socialmedia\service\NotificationServiceTest.class
+com\socialmedia\service\UserServiceTest.class
+com\socialmedia\service\LikeServiceTest.class
+com\socialmedia\controller\GroupControllerTest.class
+com\socialmedia\controller\FriendControllerTest.class
+com\socialmedia\service\GroupServiceImplTest.class
+com\socialmedia\repository\GroupsRepositoryTest.class
+com\socialmedia\controller\MessageControllerTest.class
